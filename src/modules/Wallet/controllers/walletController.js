@@ -1,0 +1,62 @@
+const walletService = require('../services/walletService');
+
+class WalletController {
+  async createWallet(req, res) {
+    try {
+      const wallet = await walletService.createWallet(req.body);
+      res.status(201).json(wallet);
+    } catch (error) {
+      res.status(400).json({ error: error.message });
+    }
+  }
+
+  async getAllWallets(req, res) {
+    try {
+      const wallets = await walletService.getAllWallets();
+      res.status(200).json(wallets);
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  }
+
+  async getWalletById(req, res) {
+    try {
+      const wallet = await walletService.getWalletById(req.params.walletId);
+      if (wallet) {
+        res.status(200).json(wallet);
+      } else {
+        res.status(404).json({ error: 'Wallet not found' });
+      }
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  }
+
+  async updateWallet(req, res) {
+    try {
+      const updatedWallet = await walletService.updateWallet(req.params.walletId, req.body);
+      if (updatedWallet) {
+        res.status(200).json(updatedWallet);
+      } else {
+        res.status(404).json({ error: 'Wallet not found' });
+      }
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  }
+
+  async deleteWallet(req, res) {
+    try {
+      const deleted = await walletService.deleteWallet(req.params.walletId);
+      if (deleted) {
+        res.status(204).send();
+      } else {
+        res.status(404).json({ error: 'Wallet not found' });
+      }
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  }
+}
+
+module.exports = new WalletController();

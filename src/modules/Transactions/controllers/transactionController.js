@@ -1,0 +1,51 @@
+const transactionService = require("../services/transactionService");
+
+class TransactionController {
+  async create(req, res) {
+    try {
+      const transaction = await transactionService.createTransaction(req.body);
+      res.status(201).json(transaction);
+    } catch (error) {
+      res.status(400).json({ error: error.message });
+    }
+  }
+
+  async getById(req, res) {
+    try {
+      const transaction = await transactionService.getTransactionById(req.params.id);
+      if (!transaction) return res.status(404).json({ error: "Transaction not found" });
+      res.json(transaction);
+    } catch (error) {
+      res.status(400).json({ error: error.message });
+    }
+  }
+
+  async getAll(req, res) {
+    try {
+      const transactions = await transactionService.getAllTransactions();
+      res.json(transactions);
+    } catch (error) {
+      res.status(400).json({ error: error.message });
+    }
+  }
+
+  async update(req, res) {
+    try {
+      await transactionService.updateTransaction(req.params.id, req.body);
+      res.json({ message: "Transaction updated successfully" });
+    } catch (error) {
+      res.status(400).json({ error: error.message });
+    }
+  }
+
+  async delete(req, res) {
+    try {
+      await transactionService.deleteTransaction(req.params.id);
+      res.json({ message: "Transaction deleted successfully" });
+    } catch (error) {
+      res.status(400).json({ error: error.message });
+    }
+  }
+}
+
+module.exports = new TransactionController();

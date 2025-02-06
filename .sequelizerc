@@ -1,0 +1,7 @@
+const path = require('path');
+
+module.exports = {
+  'models-path': path.resolve('src/', 'models'), // Path to the models directory
+  'migrations-path': path.resolve('src/', 'migrations'), // Path to the migrations directory
+  'seeders-path': path.resolve('src/', 'seeders') // Path to the seeders directory
+};

@@ -1,0 +1,16 @@
+{
+    "development": {
+      "username": "gbnx",
+      "password": "2L9bGh&$nY",
+      "database": "gbnx",
+      "host": "localhost",
+      "dialect": "postgres"
+    },
+    "remote": {
+      "username": "gbnx_autosave",
+      "password": "autosave_postgres_27012025",
+      "database": "gbnx",
+      "host": "gbnxdatabase.postgres.database.azure.com",
+      "dialect": "postgres"
+    }
+}
