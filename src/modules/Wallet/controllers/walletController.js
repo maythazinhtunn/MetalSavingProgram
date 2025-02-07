@@ -12,7 +12,8 @@ class WalletController {
 
   async getAllWallets(req, res) {
     try {
-      const wallets = await walletService.getAllWallets();
+      const {page, pageSize} = req.query;
+      const wallets = await walletService.getAllWallets(page, pageSize);
       res.status(200).json(wallets);
     } catch (error) {
       res.status(500).json({ error: error.message });

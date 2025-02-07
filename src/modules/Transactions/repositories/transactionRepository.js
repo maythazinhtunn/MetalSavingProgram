@@ -20,6 +20,12 @@ class TransactionRepository {
   async delete(transactionId) {
     return await Transaction.destroy({ where: { Transaction_ID: transactionId } });
   }
+
+  async findLatest(){
+    return await Transaction.findOne({
+      order: [["createdAt", "DESC"]],
+    });
+  }
 }
 
 module.exports = new TransactionRepository();

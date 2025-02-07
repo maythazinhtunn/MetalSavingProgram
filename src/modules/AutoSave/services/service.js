@@ -38,9 +38,22 @@ const readAutoSaveData = (data) => {
   }
 };
 
+const buyAutoSaveMetal = (data) => {
+  try {
+
+    let i = 0;
+
+    return true;
+
+  } catch (error) {
+    throw new Error(`Error buying AutoSave metal: ${error.message}`);
+  }
+};
+
 
 module.exports = {
   createAutoSave,
   getAllAutoSaves,
-  readAutoSaveData
+  readAutoSaveData,
+  buyAutoSaveMetal
 };

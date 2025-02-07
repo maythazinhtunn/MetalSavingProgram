@@ -5,8 +5,26 @@ class WalletRepository {
     return await Wallet.create(data);
   }
 
-  async getAllWallets() {
-    return await Wallet.findAll();
+  async getAllWallets(page = 1, pageSize = 10) {
+    if (page < 1 || pageSize < 1) {
+      throw new Error('Page and pageSize must be positive integers.');
+    }
+
+    const offset = (page - 1) * pageSize;
+    const limit = pageSize;
+
+    const { count, rows } = await Wallet.findAndCountAll({
+        limit,
+        offset,
+    });
+
+    return {
+        totalWallets: count,
+        totalPages: Math.ceil(count / pageSize),
+        currentPage: page,
+        pageSize,
+        wallets: rows,
+    };
   }
 
   async getWalletById(walletId) {
