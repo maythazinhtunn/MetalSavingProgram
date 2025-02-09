@@ -1,4 +1,5 @@
 const walletService = require('../services/walletService');
+const { validateTransferWallet } = require('../validators/walletvalidation');
 
 class WalletController {
   async createWallet(req, res) {
@@ -7,6 +8,29 @@ class WalletController {
       res.status(201).json(wallet);
     } catch (error) {
       res.status(400).json({ error: error.message });
+    }
+  }
+
+  async transferWallet(req, res) {
+    //validate request body
+    const { error } = await validateTransferWallet(req.body);
+    if (error) {
+      return res.status(400).json({ error: error.details });
+    }
+
+    try {
+      const { Source_Wallet_ID, Destination_Wallet_ID, Type, Amount } = req.body;
+      const transferResult = await walletService.walletToWalletTransfer(Source_Wallet_ID, Destination_Wallet_ID, Amount, Type);
+      // if (transferResult.success) {
+      //   res.status(200).json({ message: 'Transfer successful' });
+      // } else {
+      //   res.status(400).json({ error: transferResult.error });
+      // }
+
+      res.status(400).json({data : { soruce: Source_Wallet_ID, destination: Destination_Wallet_ID, type: Type, amount: Amount}})
+
+    } catch (error) {
+      res.status(500).json({ error: error.message });
     }
   }
 

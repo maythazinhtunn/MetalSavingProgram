@@ -1,4 +1,5 @@
 const walletRepository = require('../repositories/walletRepository');
+const TransactionService = require('../../Transactions/services/transactionService');
 
 class WalletService {
   async createWallet(data) {
@@ -61,11 +62,13 @@ class WalletService {
         throw new Error(`Insufficient ${type} balance in the source wallet.`);
     }
 
-    const updatedFromBalance = fromWallet[type] - amount;
-    const updatedToBalance = toWallet[type] + amount;
+    const updatedFromBalance = +fromWallet[type] - amount;
+    const updatedToBalance = +toWallet[type] + amount;
 
     await walletRepository.updateWallet(fromWalletId, { [type]: updatedFromBalance, Last_Updated: new Date() });
     await walletRepository.updateWallet(toWalletId, { [type]: updatedToBalance, Last_Updated: new Date() });
+
+    await TransactionService.createTransactionForWtoW(fromWalletId, toWalletId, amount, type, 1, 2);
 
     return { fromWalletId, toWalletId, amount, type };
 }

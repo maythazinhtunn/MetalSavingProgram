@@ -20,4 +20,15 @@ const validateWallet = (data) => {
   return walletSchema.validate(data, { abortEarly: false });
 };
 
-module.exports = { validateWallet };
+const transferWalletSchmea = Joi.object({
+  Source_Wallet_ID: Joi.string().required(),
+  Destination_Wallet_ID: Joi.string().required(),
+  Type: Joi.string().valid('USD', 'SGD', 'MYR', 'XAU', 'XAG', 'XPT').required(),
+  Amount: Joi.number().required()
+})
+
+const validateTransferWallet = (data) => {
+  return transferWalletSchmea.validate(data, { abortEarly: false });
+}
+
+module.exports = { validateWallet, validateTransferWallet };
