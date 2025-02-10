@@ -2,7 +2,6 @@ const { AutosaveConfigurationsPlanMode, AutosaveConfigurationsGoalMode} = requir
 
 class AutoSaveCreateStrategy{
     execute(data) {
-        //TODO: check Wallet Id        
         if(data.Source_Wallet != null){
         }
 
@@ -21,18 +20,13 @@ class AutoSaveCreateStrategy{
     }
 
     async createPlanMode(data){
-        console.log("createPlanMode")
-        console.log(data);
         await AutosaveConfigurationsPlanMode.create(data);
         return true;
-        //save it 
     }
 
 
     async createGoalMode(data){
-        console.log("createGoldMode")
         await AutosaveConfigurationsGoalMode.create(data);
-        //save it
     }
     
 }

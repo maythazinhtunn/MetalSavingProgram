@@ -34,6 +34,15 @@ class WalletController {
     }
   }
 
+  async createWalletUser(req, res) {
+    try {
+      const wallets = await walletService.createWalletForEachUser();
+      res.status(200).json(wallets);
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  }
+
   async getAllWallets(req, res) {
     try {
       const {page, pageSize} = req.query;

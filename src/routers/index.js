@@ -1,9 +1,11 @@
 const autoSaveRoutes = require('../modules/AutoSave/routes/autoSaveRoutes');
 const walletRoutes = require('../modules/Wallet/routes/walletRouters');
 const transactionRoutes = require('../modules/Transactions/routes/transactionRoutes');
+const userRoutes = require('../modules/User/routes/userRouters');
 
 module.exports = function (app) {
     app.use('/api/autosave', autoSaveRoutes);
     app.use('/api/wallets', walletRoutes);
     app.use('/api/transactions', transactionRoutes);
+    app.use('/api/user', userRoutes);
 }

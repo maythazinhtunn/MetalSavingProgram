@@ -2,7 +2,7 @@ const { Wallet } = require('../../../models');
 
 class WalletRepository {
   async createWallet(data) {
-    return await Wallet.create(data);
+      return await Wallet.create(data);
   }
 
   async getAllWallets(page = 1, pageSize = 10) {

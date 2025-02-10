@@ -4,7 +4,8 @@ const autoSaveController = require('../controllers/autoSaveController');
 
 // router.post('/', autoSaveController.createAutoSave);
 router.post('/create', autoSaveController.createAutoSave);
-router.get('/', autoSaveController.getAllAutoSaves);
+router.get('/getAllAutoSaveGoalMode', autoSaveController.getAllAutoSaveGoalMode);
+router.get('/getAllAutoSavePlanMode', autoSaveController.getAllAutoSavePlanMode);
 router.get('/read', autoSaveController.readAllAutoSaves);
 router.get('/buymetal', autoSaveController.buyAutoSaveMetal)
 

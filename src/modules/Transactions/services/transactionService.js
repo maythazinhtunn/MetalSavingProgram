@@ -1,5 +1,7 @@
 const transactionRepository = require("../repositories/transactionRepository");
 const { v4: uuidv4 } = require('uuid');
+const path = require('path');
+const fs = require('fs');
 
 class TransactionService {
   async createTransaction(data) {
@@ -22,8 +24,28 @@ class TransactionService {
     return await transactionRepository.delete(transactionId);
   }
 
+  async createTransactionForAutoSave(wallet_id, user_id, type, amount, currency){
+    let tradeId = await this.getTradeID();
+    const transactionData = {
+      Transaction_ID: this.genreateTranderId(),
+      Trade_ID : tradeId,
+      Timestamp: new Date(),
+      User_ID: user_id,
+      Wallet_ID: wallet_id,
+      DR_CR: 'DR',
+      Unit: type,
+      Amount: amount,
+      Ref: `${type}/${currency}`
+    }
+
+    await this.createTransaction(transactionData);
+
+    return true;
+  }
+
+
   async createTransactionForWtoW(source_wallet, target_wallet, amount, type, from_user, to_user){
-    const trade_id = await this.generateTradeId();
+    const trade_id = await this.getTradeID();
 
     //transaction for cr
     const transactionDataForCr = {
@@ -49,10 +71,13 @@ class TransactionService {
       Amount: amount,
       Ref: 'XAU/USD'
     }
-    await this.createTransaction(transactionDataForCr);
-    await this.createTransaction(transactionDataForDr);
 
+    await Promise.all([
+      this.createTransaction(transactionDataForCr),
+      this.createTransaction(transactionDataForDr)
+    ]);
 
+    await this.updateTradeID();
     return true;
   }
 
@@ -67,6 +92,30 @@ class TransactionService {
     const year = new Date().getFullYear().toString().slice(-2);
     const formattedSequence = sequenceNumber.toString().padStart(7, '0');
     return `AUT_${year}_${formattedSequence}`;
+  }
+
+  async updateTradeID(){
+      let traderId = await this.getTradeID();
+      const match = traderId.match(/AUT_\d{2}_(\d+)/);
+      if (!match) {
+        throw new Error('Invalid Trade_ID format in traderid.txt');
+      }
+
+      const sequenceNumber = parseInt(match[1], 10) + 1;
+      const year = new Date().getFullYear().toString().slice(-2); // Get last 2 digits of the year
+      const formattedSequence = sequenceNumber.toString().padStart(7, '0'); // Pad with leading zeros
+
+      const newTradeId = `AUT_${year}_${formattedSequence}`;
+      const traderIdPath = path.join(__dirname, 'traderid.txt');
+      fs.writeFileSync(traderIdPath, newTradeId);
+
+      return newTradeId;
+  }
+
+  async getTradeID() {
+      const traderIdPath = path.join(__dirname, 'traderid.txt');
+      const traderId = fs.readFileSync(traderIdPath, 'utf8').trim();
+      return traderId;
   }
 }
 

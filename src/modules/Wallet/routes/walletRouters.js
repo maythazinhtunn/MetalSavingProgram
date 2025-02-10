@@ -17,11 +17,9 @@ router.get('/', walletController.getAllWallets);
 
 router.get('/:walletId', walletController.getWalletById);
 
+router.post('/createwalletuser', walletController.createWalletUser);
+
 router.put('/:walletId', (req, res, next) => {
-  // const { error } = validateWallet(req.body);
-  // if (error) {
-  //   return res.status(400).json({ error: error.details });
-  // }
   walletController.updateWallet(req, res);
 });
 

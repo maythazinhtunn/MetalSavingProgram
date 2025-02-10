@@ -1,9 +1,15 @@
 const walletRepository = require('../repositories/walletRepository');
 const TransactionService = require('../../Transactions/services/transactionService');
+const UserServices = require("../../User/services/userServices");
 
 class WalletService {
   async createWallet(data) {
-    return await walletRepository.createWallet(data);
+
+    let walletData = {...data,
+      Wallet_ID: this.generateWalletId()
+    }
+    
+    return await walletRepository.createWallet(walletData);
   }
 
   async getAllWallets(page, pageSize) {
@@ -72,6 +78,40 @@ class WalletService {
 
     return { fromWalletId, toWalletId, amount, type };
 }
+
+
+  async createWalletForEachUser() {
+    let users = await UserServices.getAllUsers();
+
+
+    for (let user of users) {
+      await this.createWallet({
+        GSC_ID: user.Id,
+        Wallet_Name: `${user.First_Name} ${user.Last_Name}'s Wallet`,
+        USD: 1000,
+        SGD: 0,
+        MYR: 0,
+        XAU: 0,
+        XPT: 0,
+        Open_Date: new Date(),
+        Last_Updated: new Date(),
+        Update_Admin_ID: null,
+        Wallet_Status: 'Active',
+        KYC_Status: 'Approved'  // Assuming all users are approved for KYC
+      })
+    }
+
+    return users;
+
+  }
+
+
+  generateWalletId() {
+    const timestamp = Date.now().toString(36).slice(-6); // Shortened base36 timestamp
+    const randomPart = Math.random().toString(36).slice(2, 8); // Random string (6 chars)
+
+    return `WAL_${timestamp}${randomPart}`.slice(0, 19); // Ensure it's under 20 chars
+  }
 
 }
 

@@ -1,7 +1,7 @@
 const EReadExcelData = require('./readWriteEtl/readAutoSaveData');
 const AutoSaveProcessor = require('./AutoSave');
 const AutoSaveType = require('./AutoSaveType');
-
+const AutoSaveRepository = require('../repositories/autoSaveRepository')
 
 const createAutoSave = (data) => {
   try {
@@ -15,16 +15,26 @@ const createAutoSave = (data) => {
   }
 };
 
-const getAllAutoSaves = () => {
+const getAllAutoSaveGoalMode = async (page, pageSize) => {
   try {
-
-    return true;
-
+    let value = await AutoSaveRepository.getAllGoalAutoSaves(page, pageSize);
+    return value;
     
   } catch (error) {
     throw new Error(`Error fetching AutoSaves: ${error.message}`);
   }
 };
+
+const getAllAutoSavePlanMode = async (page, pageSize) => {
+  try {
+
+    let value = await AutoSaveRepository.getAllPlanAutoSaves(page, pageSize);
+    return value;
+    
+  } catch (error) {
+    throw new Error(`Error fetching AutoSaves: ${error.message}`);
+  }
+}
 
 const readAutoSaveData = (data) => {
   try {
@@ -53,7 +63,8 @@ const buyAutoSaveMetal = (data) => {
 
 module.exports = {
   createAutoSave,
-  getAllAutoSaves,
+  getAllAutoSaveGoalMode,
+  getAllAutoSavePlanMode,
   readAutoSaveData,
   buyAutoSaveMetal
 };
