@@ -8,6 +8,7 @@ const walletSchema = Joi.object({
   SGD: Joi.number().precision(5).optional(),
   MYR: Joi.number().precision(5).optional(),
   XAU: Joi.number().precision(5).optional(),
+  XAG: Joi.number().precision(5).optional(),
   XPT: Joi.number().precision(5).optional(),
   Open_Date: Joi.date().optional(),
   Last_Updated: Joi.date().optional(),

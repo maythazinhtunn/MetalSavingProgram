@@ -45,8 +45,10 @@ class SaveMetalStrategy{
         }else if(autoSave.target_unit == 'XPT'){
             daily_save_amount_oz = daily_save_amount / this.price["XPTSGD.GSW"];
         }
-
+        console.log(daily_save_amount_oz);
         //TODO: run transaction
+        
+
 
     }
 

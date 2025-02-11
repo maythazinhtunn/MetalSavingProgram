@@ -22,7 +22,8 @@ class TransactionController {
 
   async getAll(req, res) {
     try {
-      const transactions = await transactionService.getAllTransactions();
+      const { page, pageSize } = req.query;
+      const transactions = await transactionService.getAllTransactions(page, pageSize);
       res.json(transactions);
     } catch (error) {
       res.status(400).json({ error: error.message });

@@ -51,8 +51,7 @@ const readAutoSaveData = (data) => {
 const buyAutoSaveMetal = (data) => {
   try {
 
-    let i = 0;
-
+    new AutoSaveProcessor(AutoSaveProcessor.createStrategy(AutoSaveType.SAVEMETAL)).process(data);;
     return true;
 
   } catch (error) {

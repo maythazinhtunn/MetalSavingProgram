@@ -3,8 +3,8 @@ const { User } = require('../../../models');
 class UserRepository {
   async create(data) {
     try {
-      await User.create(data);
-
+      let user = await User.create(data);
+      return user;
     } catch(error) {
       console.log(error);
       throw new Error(error)
@@ -15,7 +15,26 @@ class UserRepository {
     return await User.findByPk(id);
   }
 
-  async findAll() {
+  async findAll(page = 1, pageSize = 10) {
+    if (page < 1 || pageSize < 1) {
+      throw new Error('Page and pageSize must be positive integers.');
+    }
+
+    const offset = (page - 1) * pageSize;
+    const limit = pageSize;
+
+    const { count, rows } = await User.findAndCountAll({
+        limit,
+        offset,
+    });
+
+    return {
+        totalUser: count,
+        totalPages: Math.ceil(count / pageSize),
+        currentPage: page,
+        pageSize,
+        user: rows,
+    };
     return await User.findAll();
   }
 

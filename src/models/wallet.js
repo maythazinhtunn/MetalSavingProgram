@@ -39,6 +39,10 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.DECIMAL(15, 5),
         allowNull: true,
       },
+      XAG: {
+        type: DataTypes.DECIMAL(15, 5),
+        allowNull: true,
+      },
       XPT: {
         type: DataTypes.DECIMAL(15, 5),
         allowNull: true,

@@ -1,0 +1,11 @@
+const express = require('express');
+const router = express.Router();
+const storageFeeConfigurationController = require('../controllers/storageFeeController');
+
+router.post('/', storageFeeConfigurationController.create);
+router.get('/', storageFeeConfigurationController.getAll);
+router.get('/:walletId/:unit', storageFeeConfigurationController.getById);
+router.put('/:walletId/:unit', storageFeeConfigurationController.update);
+router.delete('/:walletId/:unit', storageFeeConfigurationController.delete);
+
+module.exports = router;

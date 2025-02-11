@@ -12,8 +12,8 @@ class TransactionService {
     return await transactionRepository.findById(transactionId);
   }
 
-  async getAllTransactions() {
-    return await transactionRepository.findAll();
+  async getAllTransactions(page, pageSize) {
+    return await transactionRepository.findAll(page, pageSize);
   }
 
   async updateTransaction(transactionId, data) {

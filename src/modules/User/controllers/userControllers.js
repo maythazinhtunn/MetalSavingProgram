@@ -25,7 +25,8 @@ class UserController {
 
   async getAllUsers(req, res) {
     try {
-      const users = await userService.getAllUsers();
+      const {page, pageSize} = req.query;
+      const users = await userService.getAllUsers(page, pageSize);
       res.status(200).json(users);
     } catch (error) {
       res.status(400).json({ error: error.message });

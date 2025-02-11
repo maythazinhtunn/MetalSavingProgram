@@ -9,8 +9,30 @@ class TransactionRepository {
     return await Transaction.findByPk(transactionId);
   }
 
-  async findAll() {
-    return await Transaction.findAll();
+  async findAll(page = 1, pageSize = 10) {
+    if (page < 1 || pageSize < 1) {
+      throw new Error('Page and pageSize must be positive integers.');
+    }
+
+    const offset = (page - 1) * pageSize;
+    const limit = pageSize;
+
+    const { count, rows } = await Transaction.findAndCountAll({
+        limit,
+        offset,
+    });
+
+    return {
+        totalTransaction: count,
+        totalPages: Math.ceil(count / pageSize),
+        currentPage: page,
+        pageSize,
+        transactions: rows,
+    };
+  }
+
+  async getTransactionByTradeId(tradeId) {
+    return await Transaction.findAll({ where: { Trade_ID: tradeId } });
   }
 
   async update(transactionId, updatedData) {

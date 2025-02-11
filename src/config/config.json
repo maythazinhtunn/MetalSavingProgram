@@ -2,7 +2,7 @@
     "development": {
       "username": "gbnx",
       "password": "2L9bGh&$nY",
-      "database": "gbnx",
+      "database": "gbnx_backend",
       "host": "localhost",
       "dialect": "postgres"
     },

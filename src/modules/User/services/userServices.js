@@ -1,4 +1,7 @@
 const userRepository = require('../repositories/userRepositories');
+
+const WalletService = require('../../Wallet/services/walletService');
+
 const bcrypt = require('bcrypt')
 
 class UserService {
@@ -9,10 +12,23 @@ class UserService {
 
     const userData = {
       ...data,
-      'Password': hashedPassword
+      'Password': hashedPassword,
+      "OTP": null,
+      "OTP_Expires_At": null,
+      "Password_Reset_Token": null,
+      "Password_Reset_Expires": null, 
+      "Email_Verified_At": null,
+      "Phone_Verified_At": null, 
+      "Two_Factor_Enabled": false,
+      "Role": "user",
+      "Status": "pending",
+      "Is_Locked": false,
+      "Last_Login_At": null,
+      "Failed_Login_Attempts": 0 
     };
 
-    return await userRepository.create(userData);
+    let user = await userRepository.create(userData);
+    return user;
   }
 
   async getUserById(id) {

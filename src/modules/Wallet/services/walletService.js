@@ -1,6 +1,6 @@
 const walletRepository = require('../repositories/walletRepository');
 const TransactionService = require('../../Transactions/services/transactionService');
-const UserServices = require("../../User/services/userServices");
+// const UserServices = require("../../User/services/userServices");
 
 class WalletService {
   async createWallet(data) {
@@ -92,6 +92,7 @@ class WalletService {
         SGD: 0,
         MYR: 0,
         XAU: 0,
+        XAG: 0,
         XPT: 0,
         Open_Date: new Date(),
         Last_Updated: new Date(),
