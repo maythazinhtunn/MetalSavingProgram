@@ -16,6 +16,10 @@ class TransactionService {
     return await transactionRepository.findByTradeId(TradeId);
   }
 
+  async getAllTransactionsForExcel() {
+    return await transactionRepository.findAllTransactionForExcel();
+  }
+
   async getAllTransactions(page, pageSize) {
     return await transactionRepository.findAll(page, pageSize);
   }

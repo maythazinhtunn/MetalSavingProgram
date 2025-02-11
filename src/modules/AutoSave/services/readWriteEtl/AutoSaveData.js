@@ -6,6 +6,10 @@ const WalletService = require('../../../Wallet/services/walletService');
 const AutoSaveProcessor = require('../AutoSave');
 const AutoSaveType = require('../AutoSaveType');
 const StoragFeeSercies = require('../../../StorageFee/services/storageFeeServices');
+const walletService = require('../../../Wallet/services/walletService');
+const transactionService = require('../../../Transactions/services/transactionService');
+const autoSaveRepository = require('../../repositories/autoSaveRepository');
+const storageFeeConfigurationService = require('../../../StorageFee/services/storageFeeServices');
 
 class AutoSaveData {
     constructor(data) {
@@ -133,26 +137,45 @@ class AutoSaveData {
     }
 
     writeToExcel(filePath, data, sheetName = 'Sheet1') {
+        if (!data || data.length === 0) {
+            console.log("No data provided.");
+            return;
+        }
+
+        // Convert date fields to proper Excel format
+        const formattedData = data.map((row) => {
+            return Object.fromEntries(
+                Object.entries(row).map(([key, value]) => {
+                    if (value instanceof Date) {
+                        return [key, xlsx.SSF.format("yyyy-mm-dd hh:mm:ss", value)];
+                    }
+                    return [key, value];
+                })
+            );
+        });
+
         if (fs.existsSync(filePath)) {
             console.log(`File exists. Writing data to ${filePath}`);
 
-            const workbook = xlsx.readFile(filePath);
+            const workbook = xlsx.readFile(filePath, { cellDates: true });
 
             let worksheet = workbook.Sheets[sheetName];
             if (!worksheet) {
-                worksheet = xlsx.utils.aoa_to_sheet([Object.keys(data[0])]); // Add headers if the sheet doesn't exist
+                worksheet = xlsx.utils.aoa_to_sheet([Object.keys(formattedData[0])]); // Add headers if missing
                 xlsx.utils.book_append_sheet(workbook, worksheet, sheetName);
             }
 
-            // const existingData = xlsx.utils.sheet_to_json(worksheet);
-            const updatedData = [...data];
-            const updatedWorksheet = xlsx.utils.json_to_sheet(updatedData);
+            const updatedWorksheet = xlsx.utils.json_to_sheet(formattedData, {
+                dateNF: "yyyy-mm-dd hh:mm:ss", // Ensure correct datetime format
+            });
+
             workbook.Sheets[sheetName] = updatedWorksheet;
             xlsx.writeFile(workbook, filePath);
         } else {
-
             const workbook = xlsx.utils.book_new();
-            const worksheet = xlsx.utils.json_to_sheet(data);
+            const worksheet = xlsx.utils.json_to_sheet(formattedData, {
+                dateNF: "yyyy-mm-dd hh:mm:ss", // Ensure correct datetime format
+            });
             xlsx.utils.book_append_sheet(workbook, worksheet, sheetName);
             xlsx.writeFile(workbook, filePath);
         }
@@ -161,14 +184,25 @@ class AutoSaveData {
 
     }
 
-    writeEtl(){
-        // this.writeToExcel(this.outputfilepath, newData, 'Wallet1')
+    async writeEtl(){
+        let wallets = await walletService.getAllWalletsForExcel()
+        this.writeToExcel(this.outputfilepath, wallets, "Wallet")
+
+        let transactions = await transactionService.getAllTransactionsForExcel();
+        this.writeToExcel(this.outputfilepath, transactions, "Transaction")
+
+        let autoSave = await autoSaveRepository.getAllAvailablePlanAutoSaves();
+        this.writeToExcel(this.outputfilepath, autoSave, "Autosave Configuration Plan");
+
+        let storageFee = await storageFeeConfigurationService.getAllStorageFeeConfigurations();
+        this.writeToExcel(this.outputfilepath, storageFee, "Storage Fee Configuration");
     }
 }
 
 
 let autosave = new AutoSaveData();
-autosave.createStorageFee();
-// autosave.writeEtl();
-autosave.createWallet();
-autosave.createAutoSavePlanMode();
+// autosave.createStorageFee();
+// autosave.createWallet();
+// autosave.createAutoSavePlanMode();
+
+autosave.writeEtl();

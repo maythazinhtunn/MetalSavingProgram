@@ -6,7 +6,7 @@ class StorageFeeConfigurationRepository {
   }
 
   async findAll() {
-    return await Storage_Fee_Configuration.findAll();
+    return await Storage_Fee_Configuration.findAll({raw: true});
   }
 
   async findByPk(walletId, unit) {

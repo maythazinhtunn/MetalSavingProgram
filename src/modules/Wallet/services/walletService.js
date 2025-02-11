@@ -16,6 +16,10 @@ class WalletService {
     return await walletRepository.getAllWallets(page, pageSize);
   }
 
+  async getAllWalletsForExcel(){
+    return await walletRepository.getAllWalletsForExcel();
+  }
+
   async getWalletById(walletId) {
     return await walletRepository.getWalletById(walletId);
   }

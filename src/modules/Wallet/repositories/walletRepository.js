@@ -5,6 +5,10 @@ class WalletRepository {
       return await Wallet.create(data);
   }
 
+  async getAllWalletsForExcel(){
+    return await Wallet.findAll({raw: true, order: [["Wallet_ID", "ASC"]],});
+  }
+
   async getAllWallets(page = 1, pageSize = 10) {
     if (page < 1 || pageSize < 1) {
       throw new Error('Page and pageSize must be positive integers.');
