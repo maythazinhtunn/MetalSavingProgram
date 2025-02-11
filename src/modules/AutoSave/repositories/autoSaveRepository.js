@@ -1,4 +1,5 @@
 const { AutosaveConfigurationsGoalMode, AutosaveConfigurationsPlanMode } = require('../../../models');
+const { Op } = require("sequelize");
 
 const createAutoSave = () => {
   return "createAutoSave" 
@@ -48,8 +49,24 @@ const getAllPlanAutoSaves = async(page = 1, pageSize = 10) => {
   };
 };
 
+const getAllAvailablePlanAutoSaves = async () => {
+  const planAutoSaves = await AutosaveConfigurationsPlanMode.findAll({
+    where : {
+      End_Date: {
+        [Op.gt] : new Date(),
+      }
+    },
+    raw: true
+  });
+
+  return planAutoSaves;
+};
+
+
+
 module.exports = {
   createAutoSave,
   getAllGoalAutoSaves,
   getAllPlanAutoSaves,
+  getAllAvailablePlanAutoSaves
 };

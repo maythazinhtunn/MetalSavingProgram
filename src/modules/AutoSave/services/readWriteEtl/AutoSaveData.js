@@ -1,9 +1,11 @@
 const path = require('path');
 const xlsx = require('xlsx');
 const fs = require('fs');
+const moment = require('moment');
 const WalletService = require('../../../Wallet/services/walletService');
 const AutoSaveProcessor = require('../AutoSave');
 const AutoSaveType = require('../AutoSaveType');
+const StoragFeeSercies = require('../../../StorageFee/services/storageFeeServices');
 
 class AutoSaveData {
     constructor(data) {
@@ -35,8 +37,8 @@ class AutoSaveData {
                 XAU: row['XAU'],
                 XAG: row['XAG'],
                 XPT: row['XPT'],
-                Open_Date: row['Open_Date'],
-                Last_Updated: row['Last_Updated'],
+                Open_Date: this.excelDateToISO(row['Open_Date']),
+                Last_Updated: this.excelDateToISO(row['Last_Updated']),
                 Update_Admin_ID: row['Update_Admin_ID'],
                 Wallet_Status: row['Wallet_Status'],
                 KYC_Status: row['KYC_Status'],
@@ -46,6 +48,23 @@ class AutoSaveData {
         for(let wallet of wallets) {
             WalletService.createWallet(wallet);
         }
+        WalletService.createWallet({
+            Wallet_ID: "WAL_9999999999",
+            GSC_ID: "999999",
+            Wallet_Name: "Primary Wallet",
+            USD: 10000,
+            SGD: 10000,
+            MYR: 10000,
+            XAU: 100,
+            XAG: 100,
+            XPT: 100,
+            Open_Date: new Date(),
+            Last_Updated: new Date(),
+            Update_Admin_ID: null,
+            Wallet_Status: 'Active',
+            KYC_Status: 'Approved'  // Assuming all users are approved for KYC
+        });
+
         console.log("Wallet created successfully");
     }
 
@@ -67,8 +86,8 @@ class AutoSaveData {
                 Source_Amount: row['Source_Amount'],
                 Destination_Wallet_ID: row['Destination_Wallet_ID'],
                 Target_Unit: row['Target_Unit'],
-                Start_Date: row['Start_Date'],
-                End_Date: row['End_Date'],
+                Start_Date: this.excelDateToISO(row['Start_Date']),
+                End_Date: this.excelDateToISO(row['End_Date']),
                 Frequency : row['Frequency']
             });
         });
@@ -79,6 +98,38 @@ class AutoSaveData {
 
         console.log("Plane Mode created successfully")
         return true;
+    }
+
+
+    async createStorageFee(){
+        const workbook = xlsx.readFile(this.filepath);
+
+        const sheet = workbook.Sheets['Storage Fee Configuration'];
+        const data = xlsx.utils.sheet_to_json(sheet);
+        const storageFees = [];
+
+        // Access specific columns
+        data.forEach((row) => {
+            storageFees.push({
+                Wallet_ID: row['Wallet_ID'],
+                Unit: row['Unit'],
+                Source_Wallet_ID: row['Source_Wallet_ID'],
+                Source_Unit: row['Source_Unit'],
+                Rate: row['Rate'],
+            });
+        });
+
+        for(let storageFee of storageFees){
+            await StoragFeeSercies.createStorageFeeConfiguration(storageFee);
+        }
+        console.log("created storage fee configuration");
+    }
+
+    excelDateToISO(excelSerial) {
+        const millisecondsPerDay = 86400000;
+        const excelEpoch = new Date(1899, 11, 30); // Excel starts from 1899-12-30
+        const jsDate = new Date(excelEpoch.getTime() + excelSerial * millisecondsPerDay);
+        return jsDate.toISOString().slice(0, 19).replace("T", " "); // Format: YYYY-MM-DD HH:mm:ss
     }
 
     writeToExcel(filePath, data, sheetName = 'Sheet1') {
@@ -117,6 +168,7 @@ class AutoSaveData {
 
 
 let autosave = new AutoSaveData();
+autosave.createStorageFee();
 // autosave.writeEtl();
-// autosave.createWallet();
-// autosave.createAutoSavePlanMode();
+autosave.createWallet();
+autosave.createAutoSavePlanMode();

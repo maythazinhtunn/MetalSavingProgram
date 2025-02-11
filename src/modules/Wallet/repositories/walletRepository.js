@@ -28,7 +28,7 @@ class WalletRepository {
   }
 
   async getWalletById(walletId) {
-    return await Wallet.findByPk(walletId);
+    return await Wallet.findByPk(walletId, { raw:  true });
   }
 
   async updateWallet(walletId, data) {

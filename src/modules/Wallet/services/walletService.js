@@ -59,7 +59,7 @@ class WalletService {
         throw new Error('One or both wallets not found.');
     }
 
-    const validTypes = ["USD", "SGD", "MYR", "XAU", "XPT"];
+    const validTypes = ["USD", "SGD", "MYR", "XAU", "XAG", "XPT"];
     if (!validTypes.includes(type)) {
         throw new Error(`Invalid asset type: ${type}`);
     }
@@ -73,7 +73,7 @@ class WalletService {
     }
 
     const updatedFromBalance = +fromWallet[type] - amount;
-    const updatedToBalance = +toWallet[type] + amount;
+    const updatedToBalance = +toWallet[type] + +amount;
 
     await walletRepository.updateWallet(fromWalletId, { [type]: updatedFromBalance, Last_Updated: new Date() });
     await walletRepository.updateWallet(toWalletId, { [type]: updatedToBalance, Last_Updated: new Date() });

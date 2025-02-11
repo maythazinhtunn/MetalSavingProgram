@@ -1,5 +1,6 @@
 const walletService = require("../../../Wallet/services/walletService");
 const transactionService = require("../../../Transactions/services/transactionService");
+const { getAllAvailablePlanAutoSaves } = require("../../repositories/autoSaveRepository");
 
 class SaveMetalStrategy {
     constructor() {
@@ -18,16 +19,17 @@ class SaveMetalStrategy {
             this.get10AmPrices();
 
             // Get available plans and goals
-            const availablePlans = this.getAvailablePlaneBaseAutoSave();
-            const availableGoals = this.getAvailableGoalBaseAutoSave();
+            const availablePlans = await this.getAvailablePlaneBaseAutoSave();
+            // const availableGoals = this.getAvailableGoalBaseAutoSave();
 
-            if (availablePlans.length === 0 && availableGoals.length === 0) {
+            // if (availablePlans.length === 0 && availableGoals.length === 0) {
+            if (availablePlans.length === 0) {
                 console.log("No available metal plans or goals.");
                 return;
             }
 
-            // Process available plans
-            for (const plan of availablePlans) {
+            let v = 0;
+            for (let plan of availablePlans) {
                 await this.saveMetalPlan(plan);
             }
 
@@ -37,6 +39,8 @@ class SaveMetalStrategy {
             // }
 
             // Update primary wallet and transactions
+
+            //update primary
             await this.updatePrimary();
         } catch (error) {
             console.error("Error executing SaveMetalStrategy:", error);
@@ -70,33 +74,34 @@ class SaveMetalStrategy {
 
     async saveMetalPlan(autoSave) {
         try {
-            const { source_amount, frequency, source_unit, target_unit, destinatdestination_wallet_id, plan_id } = autoSave;
+            const { Source_Amount, Frequency, Source_Unit, Target_Unit, Destination_Wallet_ID, Plan_ID } = autoSave;
 
             // Calculate daily save amount
-            let dailySaveAmount = source_amount / frequency;
-            if (source_unit === 'USD') {
+            let dailySaveAmount = Source_Amount / Frequency;
+            if (Source_Unit === 'USD') {
                 dailySaveAmount *= this.price.SGD;
             }
 
             // Convert to target unit (XAU, XAG, XPT)
-            const dailySaveAmountOz = this.convertToTargetUnit(dailySaveAmount, target_unit);
+            const dailySaveAmountOz = this.convertToTargetUnit(dailySaveAmount, Target_Unit);
 
             // Perform wallet transfer
             const primaryWallet = await walletService.getPrimaryWallet();
+            const userWallet = await walletService.getWalletById(Destination_Wallet_ID);
             await walletService.walletToWalletTransfer(
                 primaryWallet.Wallet_ID,
-                destinatdestination_wallet_id,
+                Destination_Wallet_ID,
                 dailySaveAmountOz,
-                target_unit
+                Target_Unit
             );
 
             // Create transaction
             await transactionService.createTransactionForAutoSave(
-                destinatdestination_wallet_id,
-                plan_id,
-                target_unit,
+                Destination_Wallet_ID,
+                userWallet == null ? '0' : userWallet.GSC_ID,
+                Target_Unit,
                 dailySaveAmountOz,
-                source_unit,
+                Source_Unit,
                 'DR'
             );
         } catch (error) {
@@ -106,7 +111,7 @@ class SaveMetalStrategy {
 
     async saveMetalGoal(autoSave) {
         try {
-            const { frequency, source_unit, target_unit, destinatdestination_wallet_id, plan_id, target_amount } = autoSave;
+            const { frequency, source_unit, target_unit, Destination_Wallet_IDs, plan_id, target_amount } = autoSave;
 
             // Calculate daily save amount in ounces
             const dailySaveAmountOz = target_amount / frequency;
@@ -137,33 +142,9 @@ class SaveMetalStrategy {
         return Math.round((amount / conversionRates[targetUnit]) * 100000) / 100000;
     }
 
-    getAvailablePlaneBaseAutoSave() {
-        return [
-            {
-                plan_id: "PLN00001",
-                plan_name: "to buy car",
-                source_wallet_id: "WAL_077xl3ass53z",
-                source_unit: "SGD",
-                source_amount: "10000",
-                destinatdestination_wallet_id: "WAL_077xl3ass53z",
-                target_unit: "XAU",
-                start_date: new Date(),
-                end_date: new Date(),
-                frequency: 1,
-            },
-            {
-                plan_id: "PLN00002",
-                plan_name: "to buy house",
-                source_wallet_id: "WAL_077xl3ass53z",
-                source_unit: "SGD",
-                source_amount: "100",
-                destinatdestination_wallet_id: "WAL_077xl3ass53z",
-                target_unit: "XPT",
-                start_date: new Date(),
-                end_date: new Date(),
-                frequency: 1,
-            },
-        ];
+    async  getAvailablePlaneBaseAutoSave() {
+        const autoSavePlan = await getAllAvailablePlanAutoSaves();
+        return autoSavePlan;
     }
 
     getAvailableGoalBaseAutoSave() {
