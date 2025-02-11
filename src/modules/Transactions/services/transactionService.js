@@ -12,6 +12,10 @@ class TransactionService {
     return await transactionRepository.findById(transactionId);
   }
 
+  async getTransactionByTradeId(TradeId){
+    return await transactionRepository.findByTradeId(TradeId);
+  }
+
   async getAllTransactions(page, pageSize) {
     return await transactionRepository.findAll(page, pageSize);
   }
@@ -24,7 +28,7 @@ class TransactionService {
     return await transactionRepository.delete(transactionId);
   }
 
-  async createTransactionForAutoSave(wallet_id, user_id, type, amount, currency){
+  async createTransactionForAutoSave(wallet_id, user_id, type, amount, currency, DR_CR){
     let tradeId = await this.getTradeID();
     const transactionData = {
       Transaction_ID: this.genreateTranderId(),
@@ -32,7 +36,7 @@ class TransactionService {
       Timestamp: new Date(),
       User_ID: user_id,
       Wallet_ID: wallet_id,
-      DR_CR: 'DR',
+      DR_CR: DR_CR,
       Unit: type,
       Amount: amount,
       Ref: `${type}/${currency}`
@@ -93,6 +97,29 @@ class TransactionService {
     const formattedSequence = sequenceNumber.toString().padStart(7, '0');
     return `AUT_${year}_${formattedSequence}`;
   }
+
+  calculate_total_amount(data) {
+    const totals = {};
+
+    data.forEach(item => {
+        const { Unit, Amount } = item;
+
+        const amountNumber = parseFloat(Amount);
+
+        if (totals[Unit]) {
+            totals[Unit] += amountNumber;
+        } else {
+            totals[Unit] = amountNumber;
+        }
+    });
+
+    for (const unit in totals) {
+      totals[unit] = parseFloat(totals[unit].toFixed(5));
+    }
+
+    return totals;
+  }
+
 
   async updateTradeID(){
       let traderId = await this.getTradeID();

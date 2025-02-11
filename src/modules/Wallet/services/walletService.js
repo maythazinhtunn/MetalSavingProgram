@@ -5,11 +5,11 @@ const TransactionService = require('../../Transactions/services/transactionServi
 class WalletService {
   async createWallet(data) {
 
-    let walletData = {...data,
-      Wallet_ID: this.generateWalletId()
-    }
+    // let walletData = {...data,
+    //   Wallet_ID: this.generateWalletId()
+    // }
     
-    return await walletRepository.createWallet(walletData);
+    return await walletRepository.createWallet(data);
   }
 
   async getAllWallets(page, pageSize) {
@@ -26,6 +26,10 @@ class WalletService {
 
   async deleteWallet(walletId) {
     return await walletRepository.deleteWallet(walletId);
+  }
+
+  async getPrimaryWallet() {
+   return await walletRepository.getPrimaryWallet();
   }
 
   // Add funds to a wallet
@@ -74,7 +78,7 @@ class WalletService {
     await walletRepository.updateWallet(fromWalletId, { [type]: updatedFromBalance, Last_Updated: new Date() });
     await walletRepository.updateWallet(toWalletId, { [type]: updatedToBalance, Last_Updated: new Date() });
 
-    await TransactionService.createTransactionForWtoW(fromWalletId, toWalletId, amount, type, 1, 2);
+    // await TransactionService.createTransactionForWtoW(fromWalletId, toWalletId, amount, type, 1, 2);
 
     return { fromWalletId, toWalletId, amount, type };
 }
@@ -88,7 +92,7 @@ class WalletService {
       await this.createWallet({
         GSC_ID: user.Id,
         Wallet_Name: `${user.First_Name} ${user.Last_Name}'s Wallet`,
-        USD: 1000,
+        USD: 0,
         SGD: 0,
         MYR: 0,
         XAU: 0,

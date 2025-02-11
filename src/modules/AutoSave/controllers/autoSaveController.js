@@ -48,11 +48,16 @@ const buyAutoSaveMetal = async (req, res) => {
   }
 };
 
+const runEtl = async (req, res) => {
+
+}
+
 
 module.exports = {
   createAutoSave,
   getAllAutoSaveGoalMode,
   getAllAutoSavePlanMode,
   readAllAutoSaves,
-  buyAutoSaveMetal
+  buyAutoSaveMetal,
+  runEtl,
 };

@@ -26,7 +26,8 @@
     "pg-hstore": "^2.3.4",
     "sequelize": "^6.37.5",
     "uuid": "^11.0.5",
-    "xlsx": "^0.18.5"
+    "xlsx": "^0.18.5",
+    "xlsx-style": "^0.8.13"
   },
   "devDependencies": {
     "sequelize-cli": "^6.6.2"

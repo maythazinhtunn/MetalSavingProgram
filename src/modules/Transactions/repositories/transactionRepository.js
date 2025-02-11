@@ -9,6 +9,10 @@ class TransactionRepository {
     return await Transaction.findByPk(transactionId);
   }
 
+  async findByTradeId(Trade_ID){
+    return await Transaction.findAll({ where : { Trade_ID } , raw : true});
+  }
+
   async findAll(page = 1, pageSize = 10) {
     if (page < 1 || pageSize < 1) {
       throw new Error('Page and pageSize must be positive integers.');

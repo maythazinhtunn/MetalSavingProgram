@@ -8,5 +8,6 @@ router.get('/getAllAutoSaveGoalMode', autoSaveController.getAllAutoSaveGoalMode)
 router.get('/getAllAutoSavePlanMode', autoSaveController.getAllAutoSavePlanMode);
 router.get('/read', autoSaveController.readAllAutoSaves);
 router.get('/buymetal', autoSaveController.buyAutoSaveMetal)
+// router.get('/etl', autoSaveController.getAllAutoS)
 
 module.exports = router;

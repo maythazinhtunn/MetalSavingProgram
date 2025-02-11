@@ -41,6 +41,10 @@ class WalletRepository {
     return null;
   }
 
+  async getPrimaryWallet(){
+    return await Wallet.findOne({ where: { Wallet_Name: "Primary Wallet" }, raw: true });
+  }
+
   async deleteWallet(walletId) {
     return await Wallet.destroy({
       where: { Wallet_ID: walletId },

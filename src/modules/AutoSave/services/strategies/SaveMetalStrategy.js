@@ -1,148 +1,214 @@
+const walletService = require("../../../Wallet/services/walletService");
+const transactionService = require("../../../Transactions/services/transactionService");
 
+class SaveMetalStrategy {
+    constructor() {
+        this.price = null; // Initialize price as null
+    }
 
-class SaveMetalStrategy{
+    async execute(data) {
+        try {
+            // Check if today is a weekend or holiday
+            // if (this.isWeekendOrHoliday()) {
+            //     console.log("Cannot save metal plan, it's a weekend or holiday.");
+            //     return;
+            // }
 
-    execute(data) {
-        let isWeekendOrHoliday = this.isWeekendOrHoliday();
+            // Fetch prices once and cache them
+            this.get10AmPrices();
 
-        //check current day is weekend or holiday
-        if(isWeekendOrHoliday.isHoliday || isWeekendOrHoliday.isWeekend){
-            console.log("Cannot save metal plan, it's weekend or holiday")
-            return;
-        }
+            // Get available plans and goals
+            const availablePlans = this.getAvailablePlaneBaseAutoSave();
+            const availableGoals = this.getAvailableGoalBaseAutoSave();
 
-        //get the Auto Save data
-        let availablePlaneBaseAutoSave = this.getAvailablePlaneBaseAutoSave();
-        let availableGoalBaseAutoSave = this.getAvailableGoalBaseAutoSave();
+            if (availablePlans.length === 0 && availableGoals.length === 0) {
+                console.log("No available metal plans or goals.");
+                return;
+            }
 
-        if(availablePlaneBaseAutoSave.length == 0 && availableGoalBaseAutoSave.length == 0){
-            console.log("No available metal plan or goal")
-            return;
-        }
+            // Process available plans
+            for (const plan of availablePlans) {
+                await this.saveMetalPlan(plan);
+            }
 
-        //loop the availablePlanBaseAutoSave and availableGoalBaseAutoSave for of loop
-        for(let i = 0; i < availablePlaneBaseAutoSave.length; i++){
-            this.saveMetalPlan(availablePlaneBaseAutoSave[i]);
-        }
+            // Process available goals
+            // for (const goal of availableGoals) {
+            //     await this.saveMetalGoal(goal);
+            // }
 
-        for(let i = 0; i < availableGoalBaseAutoSave.length; i++){
-            this.saveMetalGoal(availableGoalBaseAutoSave[i]);
+            // Update primary wallet and transactions
+            await this.updatePrimary();
+        } catch (error) {
+            console.error("Error executing SaveMetalStrategy:", error);
         }
     }
 
-    saveMetalPlan(autoSave){
-        let daily_save_amount = autoSave.source_amount / autoSave.frequency;
-        let currency = autoSave.source_unit;
-        if(currency == 'USD'){
-            daily_save_amount = daily_save_amount * this.price.SGD    
-        }
-        
-        let daily_save_amount_oz;
-        if(autoSave.target_unit == 'XAU') {
-            daily_save_amount_oz = daily_save_amount / this.price["XAUSGD.GSW"];
-        }else if(autoSave.target_unit == 'XAG'){
-            daily_save_amount_oz = daily_save_amount / this.price["XAGSGD.GSW"];
-        }else if(autoSave.target_unit == 'XPT'){
-            daily_save_amount_oz = daily_save_amount / this.price["XPTSGD.GSW"];
-        }
-        console.log(daily_save_amount_oz);
-        //TODO: run transaction
-        
+    async updatePrimary() {
+        try {
+            const primaryWallet = await walletService.getPrimaryWallet();
+            const tradeId = await transactionService.getTradeID();
+            const transactions = await transactionService.getTransactionByTradeId(tradeId);
+            const amounts = transactionService.calculate_total_amount(transactions);
 
+            for (const [unit, amount] of Object.entries(amounts)) {
 
+                await transactionService.createTransactionForAutoSave(
+                    primaryWallet.Wallet_ID,
+                    1,
+                    unit,
+                    amount,
+                    'SGD',
+                    'CR'
+                );
+            }
+
+            await transactionService.updateTradeID();
+        } catch (error) {
+            console.error("Error updating primary wallet:", error);
+        }
     }
 
-    saveMetalGoal(autoSave){
-        let daily_save_amount_oz = autoSave.target_amount / autoSave.frequency
+    async saveMetalPlan(autoSave) {
+        try {
+            const { source_amount, frequency, source_unit, target_unit, destinatdestination_wallet_id, plan_id } = autoSave;
 
-        let daily_save_amount_sgd = daily_save_amount_oz * this.price["XAUSGD.GSW"]
-        let daily_save_amount_usd = daily_save_amount_sgd / this.price.SGD;
+            // Calculate daily save amount
+            let dailySaveAmount = source_amount / frequency;
+            if (source_unit === 'USD') {
+                dailySaveAmount *= this.price.SGD;
+            }
 
-        //TODO: run transaction
+            // Convert to target unit (XAU, XAG, XPT)
+            const dailySaveAmountOz = this.convertToTargetUnit(dailySaveAmount, target_unit);
 
+            // Perform wallet transfer
+            const primaryWallet = await walletService.getPrimaryWallet();
+            await walletService.walletToWalletTransfer(
+                primaryWallet.Wallet_ID,
+                destinatdestination_wallet_id,
+                dailySaveAmountOz,
+                target_unit
+            );
+
+            // Create transaction
+            await transactionService.createTransactionForAutoSave(
+                destinatdestination_wallet_id,
+                plan_id,
+                target_unit,
+                dailySaveAmountOz,
+                source_unit,
+                'DR'
+            );
+        } catch (error) {
+            console.error("Error saving metal plan:", error);
+        }
     }
 
+    async saveMetalGoal(autoSave) {
+        try {
+            const { frequency, source_unit, target_unit, destinatdestination_wallet_id, plan_id, target_amount } = autoSave;
 
-    getAvailablePlaneBaseAutoSave(){
+            // Calculate daily save amount in ounces
+            const dailySaveAmountOz = target_amount / frequency;
+
+            // Convert to SGD and USD (if needed)
+            const dailySaveAmountSgd = dailySaveAmountOz * this.price["XAUSGD.GSW"];
+            const dailySaveAmountUsd = dailySaveAmountSgd / this.price.SGD;
+
+
+
+
+        } catch (error) {
+            console.error("Error saving metal goal:", error);
+        }
+    }
+
+    convertToTargetUnit(amount, targetUnit) {
+        const conversionRates = {
+            'XAU': this.price["XAUSGD.GSW"],
+            'XAG': this.price["XAGSGD.GSW"],
+            'XPT': this.price["XPTSGD.GSW"]
+        };
+
+        if (!conversionRates[targetUnit]) {
+            throw new Error(`Unsupported target unit: ${targetUnit}`);
+        }
+
+        return Math.round((amount / conversionRates[targetUnit]) * 100000) / 100000;
+    }
+
+    getAvailablePlaneBaseAutoSave() {
         return [
             {
-                "plan_id": "PLN00001",
-                "plan_name": "to buy car",
-                "source_wallet_id": "WAL_100001",
-                "source_unit": "SGD",
-                "source_amount": "10000",
-                "destinatdestination_wallet_id": "WAL_100001",
-                "target_unit": "XAU",
-                "start_date": new Date(),
-                "end_date": new Date(),
-                "frequency": 1,
+                plan_id: "PLN00001",
+                plan_name: "to buy car",
+                source_wallet_id: "WAL_077xl3ass53z",
+                source_unit: "SGD",
+                source_amount: "10000",
+                destinatdestination_wallet_id: "WAL_077xl3ass53z",
+                target_unit: "XAU",
+                start_date: new Date(),
+                end_date: new Date(),
+                frequency: 1,
             },
             {
-                "plan_id": "PLN00002",
-                "plan_name": "to buy hosue",
-                "source_wallet_id": "WAL_100001",
-                "source_unit": "SGD",
-                "source_amount": "100",
-                "destinatdestination_wallet_id": "WAL_100001",
-                "target_unit": "XPT",
-                "start_date": new Date(),
-                "end_date": new Date(),
-                "frequency": 1,
+                plan_id: "PLN00002",
+                plan_name: "to buy house",
+                source_wallet_id: "WAL_077xl3ass53z",
+                source_unit: "SGD",
+                source_amount: "100",
+                destinatdestination_wallet_id: "WAL_077xl3ass53z",
+                target_unit: "XPT",
+                start_date: new Date(),
+                end_date: new Date(),
+                frequency: 1,
             },
-        ]
+        ];
     }
 
-
-    getAvailableGoalBaseAutoSave(){
+    getAvailableGoalBaseAutoSave() {
         return [
             {
-                "plan_id": "PLN00001",
-                "plan_name": "to buy hosue",
-                "source_wallet_id": "WAL_100001",
-                "source_unit": "XPT",
-                "destinatdestination_wallet_id": "WAL_100001",
-                "target_unit": "XPT",
-                "target_amount": "100",
-                "start_date": new Date(),
-                "end_date": new Date(),
-                "frequency": 20,
+                plan_id: "PLN00001",
+                plan_name: "to buy house",
+                source_wallet_id: "WAL_100001",
+                source_unit: "XPT",
+                destinatdestination_wallet_id: "WAL_100001",
+                target_unit: "XPT",
+                target_amount: "100",
+                start_date: new Date(),
+                end_date: new Date(),
+                frequency: 20,
             },
-        ]
+        ];
     }
-
 
     isWeekendOrHoliday() {
         const holidayList = ["2025-02-12", "2025-04-17", "2025-12-25"];
         const today = new Date();
-        const dayOfWeek = today.getDay(); 
+        const dayOfWeek = today.getDay();
         const todayDateString = today.toISOString().split('T')[0];
 
-        const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
-        const isHoliday = holidayList.includes(todayDateString);
-
         return {
-            isWeekend,
-            isHoliday
+            isWeekend: dayOfWeek === 0 || dayOfWeek === 6,
+            isHoliday: holidayList.includes(todayDateString),
         };
     }
 
-    get10AmPrices(){
-        this.price =  {
+    get10AmPrices() {
+        this.price = {
             "XAUSGD.GSW": 3883.93,
-            "XAGSGD.GSW":44.38,
+            "XAGSGD.GSW": 44.38,
             "XPTSGD.GSW": 1355.78,
             "XAUUSD.GSW": 2876.98,
-            "XAGUSD.GSW":32.874,
+            "XAGUSD.GSW": 32.874,
             "XPTUSD.GSW": 1004.2814,
-            "SGD": 1.35
-        }
+            "SGD": 1.35,
+        };
     }
 }
 
-
 let save = new SaveMetalStrategy();
-save.get10AmPrices();
-
 save.execute({});
 
 module.exports = SaveMetalStrategy;
