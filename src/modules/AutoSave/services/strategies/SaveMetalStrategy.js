@@ -95,6 +95,31 @@ class SaveMetalStrategy {
                 Target_Unit
             );
 
+            // await walletService.walletToWalletTransfer(
+            //     Destination_Wallet_ID,
+            //     primaryWallet.Wallet_ID,
+            //     dailySaveAmount,
+            //     Source_Unit
+            // )
+
+            // await transactionService.createTransactionForAutoSave(
+            //     Destination_Wallet_ID,
+            //     userWallet == null ? '0' : userWallet.GSC_ID,
+            //     Source_Unit,
+            //     dailySaveAmount,
+            //     Source_Unit,
+            //     'CR'
+            // );
+
+            // await transactionService.createTransactionForAutoSave(
+            //     primaryWallet.Wallet_ID,
+            //     1,
+            //     Source_Unit,
+            //     dailySaveAmount,
+            //     Source_Unit,
+            //     'DR'
+            // );
+
             // Create transaction
             await transactionService.createTransactionForAutoSave(
                 Destination_Wallet_ID,
@@ -178,9 +203,9 @@ class SaveMetalStrategy {
 
     get10AmPrices() {
         this.price = {
-            "XAUSGD.GSW": 3883.93,
-            "XAGSGD.GSW": 44.38,
-            "XPTSGD.GSW": 1355.78,
+            "XAUSGD.GSW": 3572.051,
+            "XAGSGD.GSW": 41.74945,
+            "XPTSGD.GSW": 1294.112,
             "XAUUSD.GSW": 2876.98,
             "XAGUSD.GSW": 32.874,
             "XPTUSD.GSW": 1004.2814,

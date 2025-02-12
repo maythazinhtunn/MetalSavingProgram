@@ -12,12 +12,15 @@ class StorageFeeStrategy {
 
             const units = userWallet[storageFee.Source_Unit]
             const storageFeeUnit = units * storageFee.Rate
-            const storageFeeUnitForEachMonth = (storageFeeUnit / 12).toFixed(5);
+            let dailyStorageFee = storageFeeUnit / 365;
+            let numberOfDays = this.countDaysForCurrentMonth();
+            let storageFeeForCurrentMonth = numberOfDays * dailyStorageFee;
+
 
             await walletService.walletToWalletTransfer(
                 primaryWallet.Wallet_ID,
                 storageFee.Wallet_ID,
-                storageFeeUnitForEachMonth,
+                storageFeeForCurrentMonth,
                 storageFee.Source_Unit 
             );
 
@@ -25,7 +28,7 @@ class StorageFeeStrategy {
                 storageFee.Wallet_ID,
                 userWallet == null ? '0' : userWallet.GSC_ID,
                 storageFee.Source_Unit,
-                storageFeeUnitForEachMonth,
+                storageFeeForCurrentMonth,
                 storageFee.Source_Unit,
                 'CR'
             );
@@ -67,6 +70,12 @@ class StorageFeeStrategy {
         });
     }
     
+    countDaysForCurrentMonth(){
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = now.getMonth() + 1; // JavaScript months are 0-based
+        return new Date(year, month, 0).getDate();
+    }
 }
 
 
