@@ -201,8 +201,8 @@ class AutoSaveData {
 
 
 let autosave = new AutoSaveData();
-autosave.createStorageFee();
-autosave.createWallet();
-autosave.createAutoSavePlanMode();
+// autosave.createStorageFee();
+// autosave.createWallet();
+// autosave.createAutoSavePlanMode();
 
 // autosave.writeEtl();
