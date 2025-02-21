@@ -3,7 +3,7 @@
 const mysql = require('mysql');
 const moment = require('moment-timezone');
 const fs = require('fs');
-
+const path = require('path');
 
 class LivePrice {
 
@@ -15,7 +15,7 @@ class LivePrice {
             database: 'mt4',
             debug: false,
         });
-        this.filename = 'prices.log';
+        this.filename = path.join(__dirname, 'prices.log');
     }
 
     async getLivePrice(metal_unit="oz") {
@@ -120,75 +120,33 @@ class LivePrice {
         console.log(`Data written to ${this.filename} successfully.`);
     }
 
-    readDataFromFile() {
+    async readDataFromFile() {
         try {
-            if (!fs.existsSync(this.filename)) {
+            if (!(await fs.promises.stat(this.filename).catch(() => false))) {
                 console.log(`File ${this.filename} does not exist.`);
                 return [];
             }
-
-            const fileContent = fs.readFileSync(this.filename, 'utf8');
+    
+            const fileContent = await fs.promises.readFile(this.filename, 'utf8');
             if (!fileContent.trim()) {
                 console.log('File is empty.');
                 return [];
             }
-
+    
             const data = JSON.parse(fileContent);
             if (!Array.isArray(data)) {
                 console.error('Invalid file format: Expected an array.');
                 return [];
             }
-
+    
             return data[data.length - 1];
         } catch (err) {
             console.error('Error reading file:', err);
             return [];
         }
     }
-
-    // async writeDataToFile(){
-    //     const timestamp = moment().tz('Asia/Singapore').format('YYYY-MM-DD HH:mm:ss');
-
-    //     const data = await this.getLivePrice();
     
-    //     const dataString = typeof data === 'object' ? JSON.stringify(data, null, 2) : data.toString();
-    
-    //     const content = `${timestamp} - ${dataString}\n`;
-    
-    //     fs.appendFile(this.filename, content, (err) => {
-    //         if (err) {
-    //             console.error('Error writing to file:', err);
-    //         } else {
-    //             console.log(`Data written to ${this.filename} successfully.`);
-    //         }
-    //     });
-    // }
 
-    // async readDataFromFile(){
-    //     try {
-    //         if (!fs.existsSync(this.filename)) {
-    //             console.log(`File ${this.filename} does not exist.`);
-    //             return null;
-    //         }
-
-    //         const fileContent = fs.readFileSync(this.filename, 'utf8');
-    //         const lines = fileContent.split('\n').filter(line => line.trim() !== '');
-    //         if (lines.length === 0) {
-    //             console.log('File is empty.');
-    //             return null;
-    //         }
-
-    //         const latestLine = lines[lines.length - 1];
-    //         const dataString = latestLine.split(' - ')[1];
-    //         const latestData = JSON.parse(dataString);
-
-    //         console.log(latestData);
-    //         return latestData;
-    //     } catch (err) {
-    //         console.error('Error reading file:', err);
-    //         return null;
-    //     }
-    // }
 }
 
 

@@ -1,6 +1,7 @@
 const walletService = require("../../../Wallet/services/walletService");
 const transactionService = require("../../../Transactions/services/transactionService");
 const { getAllAvailablePlanAutoSaves, getAllAvailableGoalAutoSaves } = require("../../repositories/autoSaveRepository");
+const livePrice = require("../../../LivePrice/liveprice");
 
 class SaveMetalStrategy {
     constructor() {
@@ -16,7 +17,7 @@ class SaveMetalStrategy {
             // }
 
             // Fetch prices once and cache them
-            this.get10AmPrices();
+            this.price = await this.get10AmPrices();
 
             // Get available plans and goals
             const availablePlans = await this.getAvailablePlaneBaseAutoSave();
@@ -191,16 +192,18 @@ class SaveMetalStrategy {
         };
     }
 
-    get10AmPrices() {
-        this.price = {
-            "XAUSGD.GSW": 3572.051,
-            "XAGSGD.GSW": 41.74945,
-            "XPTSGD.GSW": 1294.112,
-            "XAUUSD.GSW": 2876.98,
-            "XAGUSD.GSW": 32.874,
-            "XPTUSD.GSW": 1004.2814,
-            "SGD": 1.35,
-        };
+    async get10AmPrices() {
+        return await livePrice.readDataFromFile();
+        // this.price = {
+        //     "XAUSGD.GSW": 3572.051,
+        //     "XAGSGD.GSW": 41.74945,
+        //     "XPTSGD.GSW": 1294.112,
+        //     "XAUUSD.GSW": 2876.98,
+        //     "XAGUSD.GSW": 32.874,
+        //     "XPTUSD.GSW": 1004.2814,
+        //     "SGD": 1.35,
+        // };
+
     }
 }
 

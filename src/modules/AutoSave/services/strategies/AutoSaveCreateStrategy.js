@@ -5,16 +5,16 @@ class AutoSaveCreateStrategy{
         if(data.Source_Wallet != null){
         }
 
+        let autosave;
         if (data.mode === "goal"){ 
-            await this.createGoalMode(data);
+            autosave = await this.createGoalMode(data);
         } else if (data.mode === "plan") {
-            await this.createPlanMode(data);
+            autosave = await this.createPlanMode(data);
         } else {
             throw new Error("Invalid mode");
         }
 
-        return true;
-        
+        return autosave;
     }
 
     async createPlanMode(data){

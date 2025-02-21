@@ -30,6 +30,17 @@ class TransactionController {
     }
   }
 
+  async getTransactionByUserId(req, res) {
+    try {
+      const user_id = req.params.user_id;
+      if (!user_id) return res.status(400).json({ error: "User ID is required" });
+      const transactions = await transactionService.getTransactionByUserId(user_id);
+      res.json(transactions);
+    } catch (error) {
+      res.status(400).json({ error: error.message });
+    }
+  }
+
   async update(req, res) {
     try {
       await transactionService.updateTransaction(req.params.id, req.body);

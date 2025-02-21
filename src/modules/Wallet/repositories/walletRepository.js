@@ -52,7 +52,7 @@ class WalletRepository {
   }
 
   async getPrimaryWallet(){
-    return await Wallet.findOne({ where: { Wallet_Name: "Primary Wallet" }, raw: true });
+    return await Wallet.findOne({ where: { Wallet_Name: "Primary Wallet 1" }, raw: true });
   }
 
   async getWalletByUserId(userId){

@@ -1,7 +1,6 @@
 const Joi = require('joi');
 
 const walletSchema = Joi.object({
-  Wallet_ID: Joi.string().max(20).required(),
   GSC_ID: Joi.string().max(20).optional(),
   Wallet_Name: Joi.string().max(100).required(),
   USD: Joi.number().precision(5).optional(),

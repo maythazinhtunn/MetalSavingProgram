@@ -32,7 +32,7 @@ class AutoSaveData {
         // Access specific columns
         data.forEach((row) => {
             wallets.push({
-                Wallet_ID: row['Wallet_ID'],
+                // Wallet_ID: row['Wallet_ID'],
                 GSC_ID: row['GSC_ID'],
                 Wallet_Name: row['Wallet_Name'],
                 USD: row['USD'],
@@ -92,7 +92,8 @@ class AutoSaveData {
                 Target_Unit: row['Target_Unit'],
                 Start_Date: this.excelDateToISO(row['Start_Date']),
                 End_Date: this.excelDateToISO(row['End_Date']),
-                Frequency : row['Frequency']
+                Frequency : row['Frequency'],
+                mode: 'plan',
             });
         });
 
@@ -201,8 +202,8 @@ class AutoSaveData {
 
 
 let autosave = new AutoSaveData();
-// autosave.createStorageFee();
 // autosave.createWallet();
+// autosave.createStorageFee();
 // autosave.createAutoSavePlanMode();
 
 // autosave.writeEtl();
