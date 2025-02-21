@@ -5,7 +5,7 @@ module.exports = {
     await queryInterface.createTable("Transactions", {
       Transaction_ID: {
         type: Sequelize.UUID,
-        defaultValue: Sequelize.literal("gen_random_uuid()"),
+        defaultValue: Sequelize.UUIDV4,
         allowNull: false,
         primaryKey: true,
       },
