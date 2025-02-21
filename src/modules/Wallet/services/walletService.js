@@ -114,6 +114,10 @@ class WalletService {
 
   }
 
+  getWalletByUserId(userId) {
+    return walletRepository.getWalletByUserId(userId);
+  }
+
 
   generateWalletId() {
     const timestamp = Date.now().toString(36).slice(-6); // Shortened base36 timestamp

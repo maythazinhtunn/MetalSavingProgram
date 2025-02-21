@@ -17,6 +17,8 @@ router.get('/', walletController.getAllWallets);
 
 router.get('/:walletId', walletController.getWalletById);
 
+router.get('/user/:userId', walletController.getWalletByUser);
+
 router.post('/createwalletuser', walletController.createWalletUser);
 
 router.put('/:walletId', (req, res, next) => {

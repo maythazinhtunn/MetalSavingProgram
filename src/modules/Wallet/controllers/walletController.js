@@ -12,7 +12,6 @@ class WalletController {
   }
 
   async transferWallet(req, res) {
-    //validate request body
     const { error } = await validateTransferWallet(req.body);
     if (error) {
       return res.status(400).json({ error: error.details });
@@ -21,11 +20,6 @@ class WalletController {
     try {
       const { Source_Wallet_ID, Destination_Wallet_ID, Type, Amount } = req.body;
       const transferResult = await walletService.walletToWalletTransfer(Source_Wallet_ID, Destination_Wallet_ID, Amount, Type);
-      // if (transferResult.success) {
-      //   res.status(200).json({ message: 'Transfer successful' });
-      // } else {
-      //   res.status(400).json({ error: transferResult.error });
-      // }
 
       res.status(400).json({data : { soruce: Source_Wallet_ID, destination: Destination_Wallet_ID, type: Type, amount: Amount}})
 
@@ -87,6 +81,16 @@ class WalletController {
       } else {
         res.status(404).json({ error: 'Wallet not found' });
       }
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  }
+
+  async getWalletByUser(req, res) {
+    try {
+      let userId = req.params.userId;
+      const wallets = await walletService.getWalletByUserId(userId);
+      res.status(200).json(wallets);
     } catch (error) {
       res.status(500).json({ error: error.message });
     }

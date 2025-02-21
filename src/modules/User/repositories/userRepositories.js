@@ -1,9 +1,9 @@
-const { User } = require('../../../models');
+const { OnBoarding_Users } = require('../../../models');
 
 class UserRepository {
   async create(data) {
     try {
-      let user = await User.create(data);
+      let user = await OnBoarding_Users.create(data);
       return user;
     } catch(error) {
       console.log(error);
@@ -12,7 +12,7 @@ class UserRepository {
   }
 
   async findById(id) {
-    return await User.findByPk(id);
+    return await OnBoarding_Users.findByPk(id);
   }
 
   async findAll(page = 1, pageSize = 10) {
@@ -23,7 +23,7 @@ class UserRepository {
     const offset = (page - 1) * pageSize;
     const limit = pageSize;
 
-    const { count, rows } = await User.findAndCountAll({
+    const { count, rows } = await OnBoarding_Users.findAndCountAll({
         limit,
         offset,
     });
@@ -33,13 +33,17 @@ class UserRepository {
         totalPages: Math.ceil(count / pageSize),
         currentPage: page,
         pageSize,
-        user: rows,
+        user: rows.map((user) => {
+          const userData = user.get({ plain: true });
+          delete userData.Password;
+          delete userData.Is_Locked;
+          return userData;
+        }),
     };
-    return await User.findAll();
   }
 
   async update(id, data) {
-    const user = await User.findByPk(id);
+    const user = await OnBoarding_Users.findByPk(id);
     if (user) {
       return await user.update(data);
     }
@@ -47,7 +51,7 @@ class UserRepository {
   }
 
   async delete(id) {
-    const user = await User.findByPk(id);
+    const user = await OnBoarding_Users.findByPk(id);
     if (user) {
       return await user.destroy();
     }

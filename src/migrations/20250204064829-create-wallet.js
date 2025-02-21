@@ -9,8 +9,14 @@ module.exports = {
         allowNull: false,
       },
       GSC_ID: {
-        type: Sequelize.STRING(20),
+        type: Sequelize.STRING(50),
         allowNull: true,
+        references: {
+          model: 'OnBoarding_Users',
+          key: 'GSC_ID', 
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL',
       },
       Wallet_Name: {
         type: Sequelize.STRING(100),

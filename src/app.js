@@ -2,6 +2,7 @@ const express = require('express');
 const dotenv = require('dotenv');
 const cors = require('cors');
 const morgan = require('morgan');
+const path = require('path');
 
 // Load environment variables
 dotenv.config();
@@ -17,7 +18,8 @@ require("./routers")(app);
 
 
 app.get('/', (req, res) => {
-  res.send('Welcome to GBNX Backend!');
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
+
 
 module.exports = app;

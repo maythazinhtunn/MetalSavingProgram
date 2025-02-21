@@ -23,7 +23,7 @@ const getAllGoalAutoSaves = async(page = 1, pageSize = 10) => {
       totalPages: Math.ceil(count / pageSize),
       currentPage: page,
       pageSize,
-      wallets: rows,
+      data: rows,
   };
 }
 
@@ -45,7 +45,7 @@ const getAllPlanAutoSaves = async(page = 1, pageSize = 10) => {
       totalPages: Math.ceil(count / pageSize),
       currentPage: page,
       pageSize,
-      wallets: rows,
+      data: rows,
   };
 };
 
@@ -62,11 +62,46 @@ const getAllAvailablePlanAutoSaves = async () => {
   return planAutoSaves;
 };
 
+const getAllAvailableGoalAutoSaves = async () => {
+  const planAutoSaves = await AutosaveConfigurationsGoalMode.findAll({
+    where : {
+      End_Date: {
+        [Op.gt] : new Date(),
+      }
+    },
+    raw: true
+  });
 
+  return planAutoSaves;
+};
+
+const getAutoSaveGoalModeById = async (id) => { 
+  const autoSaveGoalMode = await AutosaveConfigurationsGoalMode.findOne({
+    where: {
+      Plan_ID: id,
+    },
+    raw: true,
+  });
+
+  return autoSaveGoalMode;
+};
+
+const getAutoSavePlanModeById = async (id) => { 
+  const autoSavePlanMode = await AutosaveConfigurationsPlanMode.findOne({
+    where: {
+      Plan_ID: id,
+    },
+    raw: true,
+  })
+  return autoSavePlanMode;
+};
 
 module.exports = {
   createAutoSave,
   getAllGoalAutoSaves,
   getAllPlanAutoSaves,
-  getAllAvailablePlanAutoSaves
+  getAllAvailablePlanAutoSaves,
+  getAllAvailableGoalAutoSaves,
+  getAutoSaveGoalModeById,
+  getAutoSavePlanModeById
 };

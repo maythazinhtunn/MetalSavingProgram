@@ -44,6 +44,11 @@ module.exports = {
         type: Sequelize.INTEGER,
         allowNull: false,
       },
+      Status: {
+        type: Sequelize.ENUM("active", "suspended", "stopped", "completed"),
+        allowNull: false,
+        defaultValue: "active",
+      },
       createdAt: {
         type: Sequelize.DATE,
         allowNull: false,

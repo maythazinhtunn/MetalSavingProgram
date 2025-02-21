@@ -50,7 +50,7 @@ class UserController {
     try {
       const result = await userService.deleteUser(req.params.id);
       if (result) {
-        res.status(204).send();
+        res.status(204).send({ message: 'User deleted successfully'});
       } else {
         res.status(404).json({ error: 'User not found' });
       }

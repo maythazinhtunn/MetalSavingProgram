@@ -1,10 +1,9 @@
 'use strict';
 module.exports = {
   up: async (queryInterface, Sequelize) => {
-    await queryInterface.createTable('Users', {
-      Id: {
-        type: Sequelize.UUID,
-        defaultValue: Sequelize.UUIDV4,
+    await queryInterface.createTable('OnBoarding_Users', {
+      GSC_ID: {
+        type: Sequelize.STRING(50),
         primaryKey: true,
       },
       Username: {
@@ -84,6 +83,6 @@ module.exports = {
     });
   },
   down: async (queryInterface, Sequelize) => {
-    await queryInterface.dropTable('Users');
+    await queryInterface.dropTable('OnBoarding_Users');
   },
 };

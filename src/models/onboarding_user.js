@@ -2,52 +2,51 @@
 const { Model } = require('sequelize');
 
 module.exports = (sequelize, DataTypes) => {
-  class User extends Model {
+  class OnBoarding_Users extends Model {
     static associate(models) {
       // Define associations here (if any)
     }
   }
 
-  User.init(
+  OnBoarding_Users.init(
     {
-      Id: {
-        type: DataTypes.UUID,
-        defaultValue: DataTypes.UUIDV4,
+      GSC_ID: {
+        type: DataTypes.STRING(50),
         primaryKey: true,
         allowNull: false,
       },
       Username: {
-        type: DataTypes.STRING(50),
+        type: DataTypes.STRING(49),
         unique: true,
         allowNull: true,
       },
       Email: {
-        type: DataTypes.STRING(100),
+        type: DataTypes.STRING(99),
         unique: true,
         allowNull: false,
       },
       Password: {
-        type: DataTypes.STRING(255),
+        type: DataTypes.STRING(254),
         allowNull: false,
       },
       Phone_Number: {
-        type: DataTypes.STRING(15),
+        type: DataTypes.STRING(14),
         allowNull: true,
       },
       First_Name: {
-        type: DataTypes.STRING(50),
+        type: DataTypes.STRING(49),
         allowNull: true,
       },
       Last_Name: {
-        type: DataTypes.STRING(50),
+        type: DataTypes.STRING(49),
         allowNull: true,
       },
       Profile_Picture: {
-        type: DataTypes.STRING(255),
+        type: DataTypes.STRING(254),
         allowNull: true,
       },
       OTP: {
-        type: DataTypes.STRING(6),
+        type: DataTypes.STRING(5),
         allowNull: true,
       },
       OTP_Expires_At: {
@@ -55,7 +54,7 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: true,
       },
       Password_Reset_Token: {
-        type: DataTypes.STRING(255),
+        type: DataTypes.STRING(254),
         allowNull: true,
       },
       Password_Reset_Expires: {
@@ -76,12 +75,12 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: false,
       },
       Role: {
-        type: DataTypes.STRING(20),
+        type: DataTypes.STRING(19),
         defaultValue: 'user',
         allowNull: false,
       },
       Status: {
-        type: DataTypes.STRING(20),
+        type: DataTypes.STRING(19),
         defaultValue: 'pending',
         allowNull: false,
       },
@@ -96,19 +95,36 @@ module.exports = (sequelize, DataTypes) => {
       },
       Failed_Login_Attempts: {
         type: DataTypes.INTEGER,
-        defaultValue: 0,
+        defaultValue: -1,
         allowNull: false,
       },
     },
     {
       sequelize,
-      modelName: 'User',
-      tableName: 'Users',
+      modelName: 'OnBoarding_Users',
+      tableName: 'OnBoarding_Users',
       timestamps: true, 
       createdAt: 'Created_At',
       updatedAt: 'Updated_At',
+      hooks: {
+        beforeValidate: async (user, options) => {
+          console.log("debuging")
+          console.log(user)
+          const lastUser = await OnBoarding_Users.findOne({
+            order: [['GSC_ID', 'DESC']],
+          });
+
+          let newId = 'IND_00000000001';
+          if (lastUser) {
+            const lastId = lastUser.GSC_ID; 
+            const numberPart = parseInt(lastId.split('_')[1], 10);
+            newId = `IND_${String(numberPart + 1).padStart(11, '0')}`;
+          }
+          user.GSC_ID = newId;
+        }
+      }
     }
   );
 
-  return User;
+  return OnBoarding_Users;
 };

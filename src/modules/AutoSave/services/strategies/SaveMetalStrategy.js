@@ -1,6 +1,6 @@
 const walletService = require("../../../Wallet/services/walletService");
 const transactionService = require("../../../Transactions/services/transactionService");
-const { getAllAvailablePlanAutoSaves } = require("../../repositories/autoSaveRepository");
+const { getAllAvailablePlanAutoSaves, getAllAvailableGoalAutoSaves } = require("../../repositories/autoSaveRepository");
 
 class SaveMetalStrategy {
     constructor() {
@@ -56,14 +56,25 @@ class SaveMetalStrategy {
 
             for (const [unit, amount] of Object.entries(amounts)) {
 
-                await transactionService.createTransactionForAutoSave(
-                    primaryWallet.Wallet_ID,
-                    1,
-                    unit,
-                    amount,
-                    'SGD',
-                    'CR'
-                );
+                if(unit === 'XAU' || unit === 'XAG' || unit === 'XPT'){
+                    await transactionService.createTransactionForAutoSave(
+                        primaryWallet.Wallet_ID,
+                        1,
+                        unit,
+                        amount,
+                        'SGD',
+                        'CR'
+                    );
+                }else{
+                    await transactionService.createTransactionForAutoSave(
+                        primaryWallet.Wallet_ID,
+                        1,
+                        unit,
+                        amount,
+                        'SGD',
+                        'DR'
+                    );
+                }
             }
 
             await transactionService.updateTradeID();
@@ -95,32 +106,14 @@ class SaveMetalStrategy {
                 Target_Unit
             );
 
-            // await walletService.walletToWalletTransfer(
-            //     Destination_Wallet_ID,
-            //     primaryWallet.Wallet_ID,
-            //     dailySaveAmount,
-            //     Source_Unit
-            // )
+            await walletService.walletToWalletTransfer(
+                Destination_Wallet_ID,
+                primaryWallet.Wallet_ID,
+                dailySaveAmount,
+                Source_Unit
+            )
 
-            // await transactionService.createTransactionForAutoSave(
-            //     Destination_Wallet_ID,
-            //     userWallet == null ? '0' : userWallet.GSC_ID,
-            //     Source_Unit,
-            //     dailySaveAmount,
-            //     Source_Unit,
-            //     'CR'
-            // );
-
-            // await transactionService.createTransactionForAutoSave(
-            //     primaryWallet.Wallet_ID,
-            //     1,
-            //     Source_Unit,
-            //     dailySaveAmount,
-            //     Source_Unit,
-            //     'DR'
-            // );
-
-            // Create transaction
+            // Create transaction for metal 
             await transactionService.createTransactionForAutoSave(
                 Destination_Wallet_ID,
                 userWallet == null ? '0' : userWallet.GSC_ID,
@@ -129,6 +122,17 @@ class SaveMetalStrategy {
                 Source_Unit,
                 'DR'
             );
+
+            // Create transaction for currency
+            await transactionService.createTransactionForAutoSave(
+                Destination_Wallet_ID,
+                userWallet == null? '0' : userWallet.GSC_ID,
+                Source_Unit,
+                dailySaveAmount,
+                Source_Unit,
+                'CR'
+            )
+
         } catch (error) {
             console.error("Error saving metal plan:", error);
         }
@@ -144,8 +148,6 @@ class SaveMetalStrategy {
             // Convert to SGD and USD (if needed)
             const dailySaveAmountSgd = dailySaveAmountOz * this.price["XAUSGD.GSW"];
             const dailySaveAmountUsd = dailySaveAmountSgd / this.price.SGD;
-
-
 
 
         } catch (error) {
@@ -172,21 +174,9 @@ class SaveMetalStrategy {
         return autoSavePlan;
     }
 
-    getAvailableGoalBaseAutoSave() {
-        return [
-            {
-                plan_id: "PLN00001",
-                plan_name: "to buy house",
-                source_wallet_id: "WAL_100001",
-                source_unit: "XPT",
-                destinatdestination_wallet_id: "WAL_100001",
-                target_unit: "XPT",
-                target_amount: "100",
-                start_date: new Date(),
-                end_date: new Date(),
-                frequency: 20,
-            },
-        ];
+    async getAvailableGoalBaseAutoSave() {
+        const autoSaveGoldPlan = await getAllAvailableGoalAutoSaves();
+        return autoSaveGoldPlan;
     }
 
     isWeekendOrHoliday() {

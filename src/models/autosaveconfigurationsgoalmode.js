@@ -61,12 +61,34 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.INTEGER,
         allowNull: false,
       },
+      Status: {
+        type: DataTypes.ENUM('active', 'suspended', 'stopped', 'completed'),
+        allowNull: false,
+        defaultValue: 'active',
+      },
     },
     {
       sequelize,
       modelName: "AutosaveConfigurationsGoalMode",
       tableName: "Autosave_Configurations_Goal_Mode",
-      timestamps: true, // Adds `createdAt` and `updatedAt`
+      timestamps: true,
+      hooks: {
+        async beforeValidate(instance) {
+          if (!instance.Plan_ID) {
+            const lastEntry = await AutosaveConfigurationsGoalMode.findOne({
+              order: [["Plan_ID", "DESC"]],
+            });
+
+            let newId = "GOAL000000001";
+            if (lastEntry && lastEntry.Plan_ID) {
+              const lastNumber = parseInt(lastEntry.Plan_ID.replace("GOAL", ""), 10);
+              newId = `GOAL${String(lastNumber + 1).padStart(9, "0")}`;
+            }
+
+            instance.Plan_ID = newId;
+          }
+        },
+      }
     }
   );
 

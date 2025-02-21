@@ -1,4 +1,4 @@
-const { Wallet } = require('../../../models');
+const { Wallet, OnBoarding_Users } = require('../../../models');
 
 class WalletRepository {
   async createWallet(data) {
@@ -20,6 +20,12 @@ class WalletRepository {
     const { count, rows } = await Wallet.findAndCountAll({
         limit,
         offset,
+        include: [
+        {
+            model: OnBoarding_Users, // Replace with the actual model name
+            attributes: ['GSC_ID', 'Username'], // Select relevant fields
+        },
+    ],
     });
 
     return {
@@ -47,6 +53,10 @@ class WalletRepository {
 
   async getPrimaryWallet(){
     return await Wallet.findOne({ where: { Wallet_Name: "Primary Wallet" }, raw: true });
+  }
+
+  async getWalletByUserId(userId){
+    return await Wallet.findAll( {where : { GSC_ID: userId }, raw: true });
   }
 
   async deleteWallet(walletId) {

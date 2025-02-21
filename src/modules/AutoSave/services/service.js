@@ -59,11 +59,33 @@ const buyAutoSaveMetal = (data) => {
   }
 };
 
+const getAutoSavePlanModeById = async(id) => {
+  try {
 
+    let value = await AutoSaveRepository.getAutoSavePlanModeById(id);
+    return value
+
+  } catch (error) {
+    throw new Error(`Error buying AutoSave metal: ${error.message}`);
+  }
+};
+
+const getAutoSaveGoalModeById = async(id) => {
+  try {
+
+    let value = await AutoSaveRepository.getAutoSaveGoalModeById(id);
+    return value
+
+  } catch (error) {
+    throw new Error(`Error buying AutoSave metal: ${error.message}`);
+  }
+};
 module.exports = {
   createAutoSave,
   getAllAutoSaveGoalMode,
   getAllAutoSavePlanMode,
   readAutoSaveData,
-  buyAutoSaveMetal
+  buyAutoSaveMetal,
+  getAutoSavePlanModeById,
+  getAutoSaveGoalModeById,
 };

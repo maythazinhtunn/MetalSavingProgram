@@ -4,7 +4,12 @@ const { Model } = require('sequelize');
 module.exports = (sequelize, DataTypes) => {
   class Wallet extends Model {
     static associate(models) {
-      // Define associations here (if any)
+       Wallet.belongsTo(models.OnBoarding_Users, {
+        foreignKey: 'GSC_ID',
+        targetKey: 'GSC_ID',
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL', 
+      });
     }
   }
 
@@ -71,8 +76,22 @@ module.exports = (sequelize, DataTypes) => {
     {
       sequelize,
       modelName: 'Wallet',
-      tableName: 'Wallets', // Optional: Explicitly define the table name
-      timestamps: true, // Adds `createdAt` and `updatedAt` fields
+      tableName: 'Wallets',
+      timestamps: true, 
+      hooks: {
+        beforeValidate: async (wallet, options) => {
+          const lastWallet = await Wallet.findOne({
+            order: [['Wallet_ID', 'DESC']],
+          });
+          let newId = 'WAL_0000000001';
+          if (lastWallet) {
+            const lastId = lastWallet.Wallet_ID;
+            const numberPart = parseInt(lastId.split('_')[1], 10);
+            newId = `WAL_${String(numberPart + 1).padStart(10, '0')}`;
+          }
+          wallet.Wallet_ID = newId;
+        }
+      }
     }
   );
 
