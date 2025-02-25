@@ -6,9 +6,9 @@ const AutoSaveRepository = require('../repositories/autoSaveRepository')
 const createAutoSave = (data) => {
   try {
     
-    new AutoSaveProcessor(AutoSaveProcessor.createStrategy(AutoSaveType.CREATE)).process(data);;
+    let result = new AutoSaveProcessor(AutoSaveProcessor.createStrategy(AutoSaveType.CREATE)).process(data);;
     
-    return true;
+    return result;
 
   } catch (error) {
     throw new Error(`Error creating AutoSave: ${error.message}`);

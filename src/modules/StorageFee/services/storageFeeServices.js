@@ -5,8 +5,8 @@ class StorageFeeConfigurationService {
     return await storageFeeConfigurationRepository.create(data);
   }
 
-  async getAllStorageFeeConfigurations() {
-    return await storageFeeConfigurationRepository.findAll();
+  async getAllStorageFeeConfigurations(page, pageSize) {
+    return await storageFeeConfigurationRepository.findAll(page, pageSize);
   }
 
   async getStorageFeeConfigurationById(walletId, unit) {

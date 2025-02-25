@@ -42,13 +42,14 @@ class WalletRepository {
   }
 
   async updateWallet(walletId, data) {
-    const [updated] = await Wallet.update(data, {
-      where: { Wallet_ID: walletId },
-    });
-    if (updated) {
-      return await this.getWalletById(walletId);
+    const wallet = await Wallet.findOne({ where: { Wallet_ID: walletId } });
+
+    if (!wallet) {
+      throw new Error("Wallet not found.") 
     }
-    return null;
+
+    await wallet.update(data);
+    return wallet;
   }
 
   async getPrimaryWallet(){

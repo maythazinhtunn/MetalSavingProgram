@@ -12,7 +12,8 @@ class StorageFeeConfigurationController {
 
   async getAll(req, res) {
     try {
-      const data = await storageFeeConfigurationService.getAllStorageFeeConfigurations();
+      const {page, pageSize} = req.query;
+      const data = await storageFeeConfigurationService.getAllStorageFeeConfigurations(page, pageSize);
       res.status(200).json(data);
     } catch (error) {
       res.status(500).json({ error: error.message });
@@ -51,7 +52,7 @@ class StorageFeeConfigurationController {
     try {
       const { walletId, unit } = req.params;
       await storageFeeConfigurationService.deleteStorageFeeConfiguration(walletId, unit);
-      res.status(204).send();
+      res.status(204).json({ result: true, message: "Successfully deleted the storage fee"});
     } catch (error) {
       res.status(500).json({ error: error.message });
     }

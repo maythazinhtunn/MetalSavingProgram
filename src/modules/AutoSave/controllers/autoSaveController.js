@@ -5,7 +5,7 @@ const createAutoSaveGoalMode = async (req, res) => {
     const data = req.body;
     data.mode = 'goal';
     let value = await autoSaveService.createAutoSave(data);
-    res.status(200).json(value)
+    res.status(200).json({ result: true, message: "sucessfully create auto save", value});
   } catch (error) {
     res.status(500).json({ error: error});
     throw new Error(`Error creating AutoSave: ${error.message}`);
@@ -17,7 +17,7 @@ const createAutoSavePlanMode = async (req, res) => {
     const data = req.body;
     data.mode = 'plan';
     let value = await autoSaveService.createAutoSave(data);
-    res.status(200).json({result: true, message: "Successfully created AutoSave."});
+    res.status(200).json({result: true, message: "Successfully created AutoSave.", value});
   } catch (error) {
     res.status(500).json({ error: error});
     throw new Error(`Error creating AutoSave: ${error.message}`);
@@ -59,7 +59,7 @@ const readAllAutoSaves = async (req, res) => {
 const buyAutoSaveMetal = async (req, res) => {
   try {
     let value = autoSaveService.buyAutoSaveMetal();
-    res.status(200).json(value)
+    res.status(200).json({ result: true, value});
   } catch (error) {
     res.status(500).json({ error: error});
     throw new Error(`Error buying AutoSave metal: ${error.message}`);
@@ -73,7 +73,7 @@ const getAutoSaveGoalModeById = async (req, res) => {
 
     let value = await autoSaveService.getAutoSaveGoalModeById(id);
 
-    res.status(200).json(value)
+    res.status(200).json({ result: true, value});
   } catch (error) {
     res.status(500).json({ error: error});
     throw new Error(`Error buying AutoSave metal: ${error.message}`);
@@ -87,7 +87,7 @@ const getAutoSavePlanModeById = async (req, res) => {
 
     let value = await autoSaveService.getAutoSavePlanModeById(id);
 
-    res.status(200).json(value)
+    res.status(200).json({result: true, value});
   } catch (error) {
     res.status(500).json({ error: error});
     throw new Error(`Error buying AutoSave metal: ${error.message}`);
