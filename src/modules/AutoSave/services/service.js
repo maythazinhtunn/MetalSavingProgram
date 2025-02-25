@@ -80,6 +80,25 @@ const getAutoSaveGoalModeById = async(id) => {
     throw new Error(`Error buying AutoSave metal: ${error.message}`);
   }
 };
+
+const getAutoSaveGoalModeByWalletId = async(id) => {
+  try {
+    let value = await AutoSaveRepository.getAutoSavePlanModeByWalletId(id);
+    return value
+  } catch (error) {
+    throw new Error(`Error get goal AutoSave : ${error.message}`);
+  }
+}
+
+const getAutoSavePlanModeByWalletId = async(id) => {
+  try {
+    let value = await AutoSaveRepository.getAutoSavePlanModeByWalletId(id);
+    return value
+  } catch (error) {
+    throw new Error(`Error get plan AutoSave : ${error.message}`);
+  }
+}
+
 module.exports = {
   createAutoSave,
   getAllAutoSaveGoalMode,
@@ -88,4 +107,6 @@ module.exports = {
   buyAutoSaveMetal,
   getAutoSavePlanModeById,
   getAutoSaveGoalModeById,
+  getAutoSaveGoalModeByWalletId,
+  getAutoSavePlanModeByWalletId
 };

@@ -96,6 +96,26 @@ const getAutoSavePlanModeById = async (id) => {
   return autoSavePlanMode;
 };
 
+const getAutoSaveGoalModeByWalletId = async (walletid) => {
+  const autoSaveGoalMode = await AutosaveConfigurationsGoalMode.findAll({
+    where: {
+      Source_Wallet_ID: walletid,
+    },
+    raw: true,
+  });
+  return autoSaveGoalMode;
+}
+
+const getAutoSavePlanModeByWalletId = async (walletid) => {
+  const autoSavePlanMode = await AutosaveConfigurationsPlanMode.findAll({
+    where: {
+      Source_Wallet_ID: walletid,
+    },
+    raw: true,
+  })
+
+  return autoSavePlanMode;
+}
 module.exports = {
   createAutoSave,
   getAllGoalAutoSaves,
@@ -103,5 +123,7 @@ module.exports = {
   getAllAvailablePlanAutoSaves,
   getAllAvailableGoalAutoSaves,
   getAutoSaveGoalModeById,
-  getAutoSavePlanModeById
+  getAutoSavePlanModeById,
+  getAutoSaveGoalModeByWalletId,
+  getAutoSavePlanModeByWalletId,
 };
