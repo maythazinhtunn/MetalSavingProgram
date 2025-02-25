@@ -11,35 +11,33 @@ class SaveMetalStrategy {
     async execute(data) {
         try {
             // Check if today is a weekend or holiday
-            // if (this.isWeekendOrHoliday()) {
-            //     console.log("Cannot save metal plan, it's a weekend or holiday.");
-            //     return;
-            // }
+            let weekend_check = this.isWeekendOrHoliday();
+            if (weekend_check.isHoliday || weekend_check.isWeekend) {
+                console.log("Cannot save metal plan, it's a weekend or holiday.");
+                return;
+            }
 
             // Fetch prices once and cache them
             this.price = await this.get10AmPrices();
 
             // Get available plans and goals
             const availablePlans = await this.getAvailablePlaneBaseAutoSave();
-            // const availableGoals = this.getAvailableGoalBaseAutoSave();
+            const availableGoals = await this.getAvailableGoalBaseAutoSave();
 
-            // if (availablePlans.length === 0 && availableGoals.length === 0) {
-            if (availablePlans.length === 0) {
+            if (availablePlans.length === 0 && availableGoals.length === 0) {
                 console.log("No available metal plans or goals.");
                 return;
             }
 
-            let v = 0;
             for (let plan of availablePlans) {
+                console.log(plan);
                 await this.saveMetalPlan(plan);
             }
 
-            // Process available goals
-            // for (const goal of availableGoals) {
-            //     await this.saveMetalGoal(goal);
-            // }
-
-            // Update primary wallet and transactions
+            for (const goal of availableGoals) {
+                console.log(goal);
+                await this.saveMetalGoal(goal);
+            }
 
             //update primary
             await this.updatePrimary();
@@ -60,7 +58,7 @@ class SaveMetalStrategy {
                 if(unit === 'XAU' || unit === 'XAG' || unit === 'XPT'){
                     await transactionService.createTransactionForAutoSave(
                         primaryWallet.Wallet_ID,
-                        1,
+                        primaryWallet.GSC_ID,
                         unit,
                         amount,
                         'SGD',
@@ -69,7 +67,7 @@ class SaveMetalStrategy {
                 }else{
                     await transactionService.createTransactionForAutoSave(
                         primaryWallet.Wallet_ID,
-                        1,
+                        primaryWallet.GSC_ID,
                         unit,
                         amount,
                         'SGD',
@@ -141,15 +139,53 @@ class SaveMetalStrategy {
 
     async saveMetalGoal(autoSave) {
         try {
-            const { frequency, source_unit, target_unit, Destination_Wallet_IDs, plan_id, target_amount } = autoSave;
+            const { Frequency, Source_Unit, Target_Unit, Destination_Wallet_ID, Target_Amount,  } = autoSave;
 
             // Calculate daily save amount in ounces
-            const dailySaveAmountOz = target_amount / frequency;
+            const dailySaveAmountOz = Target_Amount / Frequency;
 
             // Convert to SGD and USD (if needed)
-            const dailySaveAmountSgd = dailySaveAmountOz * this.price["XAUSGD.GSW"];
-            const dailySaveAmountUsd = dailySaveAmountSgd / this.price.SGD;
+            const dailySaveAmount = dailySaveAmountOz * this.price["XAUSGD.GSW"];
+            if(Source_Unit == 'USD'){
+                dailySaveAmount = dailySaveAmountSgd / this.price['USDSGD.GS'];
+            }
 
+            const primaryWallet = await walletService.getPrimaryWallet();
+            const userWallet = await walletService.getWalletById(Destination_Wallet_ID);
+            await walletService.walletToWalletTransfer(
+                primaryWallet.Wallet_ID,
+                Destination_Wallet_ID,
+                dailySaveAmountOz,
+                Target_Unit
+            );
+
+            await walletService.walletToWalletTransfer(
+                Destination_Wallet_ID,
+                primaryWallet.Wallet_ID,
+                dailySaveAmount,
+                Source_Unit
+            )
+
+
+            // Create transaction for metal 
+            await transactionService.createTransactionForAutoSave(
+                Destination_Wallet_ID,
+                userWallet == null ? '0' : userWallet.GSC_ID,
+                Target_Unit,
+                dailySaveAmountOz,
+                Source_Unit,
+                'DR'
+            );
+
+            // Create transaction for currency
+            await transactionService.createTransactionForAutoSave(
+                Destination_Wallet_ID,
+                userWallet == null? '0' : userWallet.GSC_ID,
+                Source_Unit,
+                dailySaveAmount,
+                Source_Unit,
+                'CR'
+            )
 
         } catch (error) {
             console.error("Error saving metal goal:", error);

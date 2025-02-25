@@ -18,13 +18,14 @@ class AutoSaveCreateStrategy{
     }
 
     async createPlanMode(data){
-        await AutosaveConfigurationsPlanMode.create(data);
-        return true;
+        let autosave = await AutosaveConfigurationsPlanMode.create(data);
+        return autosave;
     }
 
 
     async createGoalMode(data){
-        await AutosaveConfigurationsGoalMode.create(data);
+        let autosave = await AutosaveConfigurationsGoalMode.create(data);
+        return autosave;
     }
     
 }

@@ -1,6 +1,7 @@
 const { Storage_Fee_Configuration } = require('../../../../models');
 const transactionService = require("../../../Transactions/services/transactionService");
 const walletService = require("../../../Wallet/services/walletService");
+const livePrice = require("../../../LivePrice/liveprice");
 
 class StorageFeeStrategy {
     async execute(data={}) {
@@ -40,7 +41,6 @@ class StorageFeeStrategy {
                 //calculate the storage fee in month
                 storageFeeForCurrentMonth = numberOfDays * dailyStorageFee;
             }
-
 
             await walletService.walletToWalletTransfer(
                 storageFee.Wallet_ID,
@@ -110,16 +110,8 @@ class StorageFeeStrategy {
         return new Date(year, month, 0).getDate();
     }
 
-    get10AmPrices() {
-        this.price = {
-            "XAUSGD.GSW": 3572.051,
-            "XAGSGD.GSW": 41.74945,
-            "XPTSGD.GSW": 1294.112,
-            "XAUUSD.GSW": 2876.98,
-            "XAGUSD.GSW": 32.874,
-            "XPTUSD.GSW": 1004.2814,
-            "SGD": 1.35,
-        };
+    async get10AmPrices() {
+        return await livePrice.readDataFromFile();
     }
 }
 
