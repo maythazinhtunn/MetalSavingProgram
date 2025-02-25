@@ -36,6 +36,10 @@ class TransactionService {
     return await transactionRepository.delete(transactionId);
   }
 
+  async getTransactionByWalletAndUser(walletId, userId) {
+    return await transactionRepository.getTransactionByWalletIdAndUserId(walletId, userId);
+  }
+
   async createTransactionForAutoSave(wallet_id, user_id, type, amount, currency, DR_CR){
     let tradeId = await this.getTradeID();
     const transactionData = {

@@ -57,6 +57,10 @@ class TransactionRepository {
     return await Transaction.destroy({ where: { Transaction_ID: transactionId } });
   }
 
+  async getTransactionByWalletIdAndUserId(walletId, userId) {
+    return await Transaction.findAll({ where: { User_ID: userId, Wallet_ID: walletId } });
+  }
+
   async findLatest(){
     return await Transaction.findOne({
       order: [["createdAt", "DESC"]],

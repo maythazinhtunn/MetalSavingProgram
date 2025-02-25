@@ -58,6 +58,25 @@ class TransactionController {
       res.status(400).json({ error: error.message });
     }
   }
+
+  async getTransactionByWalletandUser(req, res) {
+    try {
+      const result = {};
+      const {walletId, userId} = req.params;
+      let values = await transactionService.getTransactionByWalletAndUser(walletId, userId);
+      values.forEach(({ Unit, DR_CR, Amount }) => {
+          if (!result[Unit]) {
+              result[Unit] = { CR: 0, DR: 0 };
+          }
+          result[Unit][DR_CR] += parseFloat(Amount);
+      });
+
+      res.json(result);
+    } catch (error) {
+      res.status(400).json({ error: error.message });
+    }
+  }
+
 }
 
 module.exports = new TransactionController();
