@@ -83,7 +83,7 @@ const getAutoSaveGoalModeById = async(id) => {
 
 const getAutoSaveGoalModeByWalletId = async(id) => {
   try {
-    let value = await AutoSaveRepository.getAutoSavePlanModeByWalletId(id);
+    let value = await AutoSaveRepository.getAutoSaveGoalModeByWalletId(id);
     return value
   } catch (error) {
     throw new Error(`Error get goal AutoSave : ${error.message}`);
