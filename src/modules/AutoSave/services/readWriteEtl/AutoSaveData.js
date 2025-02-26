@@ -33,7 +33,7 @@ class AutoSaveData {
         data.forEach((row) => {
             wallets.push({
                 // Wallet_ID: row['Wallet_ID'],
-                GSC_ID: row['GSC_ID'],
+                GSC_ID: 'IND_00000000003',
                 Wallet_Name: row['Wallet_Name'],
                 USD: row['USD'],
                 SGD: row['SGD'],
@@ -53,7 +53,7 @@ class AutoSaveData {
             WalletService.createWallet(wallet);
         }
         WalletService.createWallet({
-            Wallet_ID: "WAL_9999999999",
+            // Wallet_ID: "WAL_9999999999",
             GSC_ID: "999999",
             Wallet_Name: "Primary Wallet",
             USD: 10000,
@@ -83,7 +83,7 @@ class AutoSaveData {
         // Access specific columns
         data.forEach((row) => {
             autoSavePlans.push({
-                Plan_ID: row['Plan_ID'],
+                // Plan_ID: row['Plan_ID'],
                 Plan_Name: row['Plan_Name'],
                 Source_Wallet_ID: row['Source_Wallet'],
                 Source_Unit: row['Source_Unit'],
@@ -116,7 +116,7 @@ class AutoSaveData {
         // Access specific columns
         data.forEach((row) => {
             storageFees.push({
-                Wallet_ID: row['Wallet_ID'],
+                // Wallet_ID: row['Wallet_ID'],
                 Unit: row['Unit'],
                 Source_Wallet_ID: row['Source_Wallet_ID'],
                 Source_Unit: row['Source_Unit'],
@@ -202,8 +202,8 @@ class AutoSaveData {
 
 
 let autosave = new AutoSaveData();
-// autosave.createWallet();
-// autosave.createStorageFee();
-// autosave.createAutoSavePlanMode();
+autosave.createWallet();
+autosave.createStorageFee();
+autosave.createAutoSavePlanMode();
 
 // autosave.writeEtl();
