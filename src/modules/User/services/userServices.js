@@ -1,3 +1,4 @@
+// const jwt = require('jsonwebtoken');
 const userRepository = require('../repositories/userRepositories');
 
 const WalletService = require('../../Wallet/services/walletService');
@@ -31,6 +32,31 @@ class UserService {
     return user;
   }
 
+  async userLogin(data) {
+    // Find user by email
+    const email = data.Email
+    const password = data.Password
+    const user = await userRepository.findByEmail(email);
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    // Compare passwords
+    const isPasswordValid = await bcrypt.compare(password, user.Password);
+    if (!isPasswordValid) {
+      throw new Error('Invalid password');
+    }
+
+    // Generate JWT token
+    // const token = jwt.sign(
+    //   { userId: user.id, email: user.email },
+    //   process.env.JWT_SECRET, // Use a secret key from environment variables
+    //   { expiresIn: '1h' } // Token expiration time
+    // );
+
+    return {message : "Login Successful"};
+  }
+  
   async getUserById(id) {
     return await userRepository.findById(id);
   }

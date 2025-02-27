@@ -57,6 +57,12 @@ class UserRepository {
     }
     return null;
   }
+
+  async findByEmail(email) {
+    return await OnBoarding_Users.findOne({ where: { "Email": email } });
+
+  }
+  
 }
 
 module.exports = new UserRepository();

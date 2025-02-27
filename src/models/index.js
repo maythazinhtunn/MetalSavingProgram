@@ -10,7 +10,7 @@ const config = require(__dirname + '/../../config.js')[env];
 const db = {};
 
 let sequelize = new Sequelize(config.database, config.username, config.password, {
-    host: config.localhost,
+    host: config.host,
     dialect: 'postgres',
     logging: false,
     // operatorsAliases: false,
