@@ -1,8 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const autoSaveController = require('../controllers/autoSaveController');
+const authMiddleware = require('../../../middleware/authMiddleware')
 
-// router.post('/', autoSaveController.createAutoSave);
+
+router.use(authMiddleware)
 router.post('/createAutoSaveGoalMode', autoSaveController.createAutoSaveGoalMode);
 router.post('/createAutoSavePlanMode', autoSaveController.createAutoSavePlanMode);
 router.post('/saveMetal', autoSaveController.buyAutoSaveMetal)

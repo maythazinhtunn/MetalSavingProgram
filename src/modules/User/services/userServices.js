@@ -1,8 +1,6 @@
 // const jwt = require('jsonwebtoken');
 const userRepository = require('../repositories/userRepositories');
 
-const WalletService = require('../../Wallet/services/walletService');
-
 const bcrypt = require('bcrypt')
 
 class UserService {
@@ -63,6 +61,14 @@ class UserService {
 
   async getAllUsers() {
     return await userRepository.findAll();
+  }
+
+  async findUserWithEmail(email){
+    return await userRepository.findByEmail(email)
+  }
+
+  async findUserWithPhone(phone) {
+    return await userRepository.findUserWithPhone(phone)
   }
 
   async updateUser(id, data) {

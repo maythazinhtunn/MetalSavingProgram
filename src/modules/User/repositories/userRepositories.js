@@ -60,7 +60,10 @@ class UserRepository {
 
   async findByEmail(email) {
     return await OnBoarding_Users.findOne({ where: { "Email": email } });
+  }
 
+  async findByPhone(Phone) {
+    return await OnBoarding_Users.findOne({ where: { Phone } });
   }
   
 }

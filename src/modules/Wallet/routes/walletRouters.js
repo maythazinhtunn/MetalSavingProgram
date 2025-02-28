@@ -2,6 +2,9 @@ const express = require('express');
 const router = express.Router();
 const walletController = require('../controllers/walletController');
 const { validateWallet } = require('../validators/walletvalidation');
+const authMiddleware = require('../../../middleware/authMiddleware')
+
+router.use(authMiddleware)
 
 router.post('/', (req, res, next) => {
   const { error } = validateWallet(req.body);
