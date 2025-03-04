@@ -1,4 +1,3 @@
-// const jwt = require('jsonwebtoken');
 const userRepository = require('../repositories/userRepositories');
 
 const bcrypt = require('bcrypt')
@@ -9,11 +8,14 @@ class UserService {
     const saltRounds = 10; // Number of salt rounds for bcrypt
     const hashedPassword = await bcrypt.hash(data.Password, saltRounds);
 
+    // Generate OTP
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    
     const userData = {
       ...data,
       'Password': hashedPassword,
-      "OTP": null,
-      "OTP_Expires_At": null,
+      "OTP": otp,
+      "OTP_Expires_At": Date.now() + 5 * 60 * 1000,
       "Password_Reset_Token": null,
       "Password_Reset_Expires": null, 
       "Email_Verified_At": null,

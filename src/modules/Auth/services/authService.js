@@ -1,7 +1,7 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const authRepository = require('../repositories/authRepository')
-
+const { sendOTP } = require(__dirname +"/nodeMailer.js");
 
 
 class AuthService {
@@ -11,9 +11,53 @@ class AuthService {
         if(!user.GSC_ID) {
             throw new Error("Register failed") 
         }
+        
+        // Generate OTP
+        const otp = Math.floor(1000 + Math.random() * 9000).toString();
+        user.OTP = otp;
+        user.OTP_Expires_At = Date.now() + 5 * 60 * 1000; // 5 mins expiry
+        await user.save();
 
-        const token = jwt.sign({ userId: user.GSC_ID }, process.env.JWT_SECRET, { expiresIn: '1h' });
-        return {token, user};
+        // Send OTP via email
+        await sendOTP(user.Email, otp);
+        return { message: "OTP sent to email. Please verify.", userId: user.GSC_ID };
+    };
+    
+    verifyOTP = async (email, otp) => {
+        const user = await authRepository.findUserByEmail(email);
+        if (!user) throw new Error("User not found");
+    
+        if (user.OTP !== otp || user.OTP_Expires_At < Date.now()) {
+          throw new Error("Invalid or expired OTP");
+        }
+    
+        user.OTP = null;
+        user.OTP_Expires_At = null;
+        user.Status = "verified";
+        await user.save();
+    
+        const token = jwt.sign({ userId: user.GSC_ID }, process.env.JWT_SECRET, { expiresIn: "1h" });
+        return { message: "User verified successfully", token };
+      };
+    
+    resendOTP = async (email) => {
+        const user = await authRepository.findUserByEmail(email);
+        if (!user) throw new Error("User not found");
+
+        // Rate limit: Check if OTP was already sent and not expired
+        if (user.OTP_Expires_At > Date.now()) {
+            throw new Error("OTP already sent. Please wait before requesting again.");
+        }
+
+        // Generate new OTP
+        const otp = Math.floor(1000 + Math.random() * 9000).toString();
+        user.OTP = otp;
+        user.OTP_Expires_At = Date.now() + 5 * 60 * 1000; // 5 mins expiry
+        await user.save();
+
+        // Send OTP via email
+        await sendOTP(user.Email, otp);
+        return { message: "OTP sent to email. Please verify." };
     };
 
     loginUser = async (email, password) => {

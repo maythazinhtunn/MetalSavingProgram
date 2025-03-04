@@ -7,6 +7,7 @@ module.exports = {
     database: process.env.DB_DEVELOPMENT_NAME,
     host: process.env.DB_DEVELOPMENT_HOST,
     dialect: 'postgres',
+    logging: false,  // Optional: Disable logging
   },
   test: {
     username: process.env.DB_TEST_USER,
@@ -14,6 +15,7 @@ module.exports = {
     database: process.env.DB_TEST_NAME,
     host: process.env.DB_TEST_HOST,
     dialect: 'postgres',
+    logging: false,  // Optional: Disable logging
   },
   production: {
     username: process.env.DB_PRODUCTION_USER,
@@ -21,5 +23,6 @@ module.exports = {
     database: process.env.DB_PRODUCTION_NAME,
     host: process.env.DB_PRODUCTION_HOST,
     dialect: 'postgres',
-  },
+    logging: false,  // Optional: Disable logging
+  }
 };

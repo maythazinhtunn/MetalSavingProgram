@@ -11,7 +11,7 @@ const db = {};
 
 let sequelize = new Sequelize(config.database, config.username, config.password, {
     host: config.host,
-    dialect: 'postgres',
+    dialect: config.dialect,
     logging: false,
     // operatorsAliases: false,
     port: 5432, 
