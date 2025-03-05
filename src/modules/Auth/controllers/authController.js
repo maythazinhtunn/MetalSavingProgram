@@ -64,7 +64,7 @@ class AuthController {
     
             await transaction.commit(); // Commit transaction after all wallets are created successfully
     
-            res.status(200).json({ message, token, user, wallets });
+            res.status(200).json({ message, token, user });
         } catch (err) {
             await transaction.rollback(); // Rollback transaction on error
             res.status(400).json({ error: err.message });
