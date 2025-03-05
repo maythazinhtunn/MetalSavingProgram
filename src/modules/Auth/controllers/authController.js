@@ -1,6 +1,7 @@
 const { date } = require('joi');
 const authService = require('../services/authService');
 const walletService = require('../../Wallet/services/walletService')
+const { sequelize } = require('../../../models');
 class AuthController {
 
     register = async (req, res) => {
@@ -13,35 +14,63 @@ class AuthController {
     };
     
     verifyOTP = async (req, res) => {
+        const transaction = await sequelize.transaction(); // Start a transaction
         try {
             const { email, otp } = req.body;
             const { message, token, user } = await authService.verifyOTP(email, otp);
+    
             if (!user) {
-                await transaction.rollback(); // Rollback the transaction if user is not found
+                await transaction.rollback(); // Rollback transaction if user is not found
                 return res.status(400).json({ error: "Invalid OTP or user not found" });
-            }
-            const date = new Date();
-
-            const walletData = {
-                GSC_ID: user.GSC_ID,
-                Wallet_Name: "USD_Wallet",
-                Unit: "USD",
-                Balance: 0.00,
-                Created_at: date,
-                Updated_at: date,
-                Update_Admin_ID: null,
-                Wallet_Status: "inactive",
-                KYC_Status: "pending"
-            };
-
-            const wallet1 = await walletService.createWallet(walletData);
+            }  
             
-
-            res.status(200).json({ message, token, user, wallet });
-            } catch (err) {
-                res.status(400).json({ error: err.message });
+            
+            // Wallet configurations
+            const walletTypes = [
+                { name: "USD_Wallet", unit: "USD" },
+                { name: "SGD_Wallet", unit: "SGD" },
+                { name: "MYR_Wallet", unit: "MYR" },
+                { name: "XAG_Wallet", unit: "XAG" },
+                { name: "XAU_Wallet", unit: "XAU" },
+                { name: "XPT_Wallet", unit: "XPT" }
+            ];
+    
+            let wallets = []; // To store created wallet details
+    
+            // **Create wallets sequentially** (one by one)
+            for (const walletType of walletTypes) {
+                const date = new Date();
+                const walletData = {
+                    GSC_ID: user.GSC_ID,
+                    Wallet_Name: walletType.name,
+                    Unit: walletType.unit,
+                    Balance: 0.00,
+                    Created_at: date,
+                    Updated_at: date,
+                    Update_Admin_ID: null,
+                    Wallet_Status: "inactive",
+                    KYC_Status: "pending"
+                };
+    
+                try {
+                    const wallet = await walletService.createWallet(walletData, { transaction });
+                    wallets.push(wallet); // Store created wallet
+                } catch (error) {
+                    console.error(`Wallet creation failed for ${walletType.name}: ${error.message}`);
+                    await transaction.rollback(); // Rollback on failure
+                    return res.status(400).json({ error: `Wallet creation failed for ${walletType.name}` });
+                }
             }
-        };
+    
+            await transaction.commit(); // Commit transaction after all wallets are created successfully
+    
+            res.status(200).json({ message, token, user, wallets });
+        } catch (err) {
+            await transaction.rollback(); // Rollback transaction on error
+            res.status(400).json({ error: err.message });
+        }
+    };
+    
     resendOTP = async (req, res) => {
         try {
             const { email } = req.body;

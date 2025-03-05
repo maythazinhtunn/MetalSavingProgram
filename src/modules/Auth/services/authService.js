@@ -6,7 +6,7 @@ const { sendOTP } = require(__dirname +"/nodeMailer.js");
 
 class AuthService {
     registerUser = async (userData = {}) => {
-        if (await authRepository.findUserByEmail(userData.Email)) throw new Error("Email already exists");
+        if (await authRepository.findUserByEmail(userData.email)) throw new Error("Email already exists");
 
         const user = await authRepository.createUser(userData);
 
