@@ -47,4 +47,13 @@ Object.keys(db).forEach(modelName => {
 db.sequelize = sequelize;
 db.Sequelize = Sequelize;
 
+
+sequelize.sync({ alter: true })
+  .then(() => {
+    console.log("✅ Database schema updated successfully!");
+  })
+  .catch((err) => {
+    console.error("❌ Error updating database schema:", err);
+  });
+
 module.exports = db;

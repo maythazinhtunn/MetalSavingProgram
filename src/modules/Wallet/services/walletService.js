@@ -8,8 +8,17 @@ class WalletService {
     // let walletData = {...data,
     //   Wallet_ID: this.generateWalletId()
     // }
-    
-    return await walletRepository.createWallet(data);
+    try {
+      return await walletRepository.createWallet(data);
+    } catch (error) {
+      if (error.name === 'SequelizeUniqueConstraintError') {
+        console.error(`Wallet creation failed: Wallet ID must be unique`);
+        throw new Error('Wallet creation failed due to duplicate Wallet_ID');
+      } else {
+        console.error("Wallet creation error:", error);
+        throw error;  // Rethrow other errors
+      }
+    }
   }
 
   async getAllWallets(page, pageSize) {

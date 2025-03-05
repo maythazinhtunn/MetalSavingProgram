@@ -6,6 +6,8 @@ const { sendOTP } = require(__dirname +"/nodeMailer.js");
 
 class AuthService {
     registerUser = async (userData = {}) => {
+        if (await authRepository.findUserByEmail(userData.Email)) throw new Error("Email already exists");
+
         const user = await authRepository.createUser(userData);
 
         if(!user.GSC_ID) {
@@ -27,17 +29,20 @@ class AuthService {
         const user = await authRepository.findUserByEmail(email);
         if (!user) throw new Error("User not found");
     
-        if (user.OTP !== otp || user.OTP_Expires_At < Date.now()) {
-          throw new Error("Invalid or expired OTP");
+        if (!user.OTP || user.OTP_Expires_At < new Date()) {
+            throw new Error("OTP has expired or is invalid");
         }
     
+        if (user.OTP !== otp) {
+            throw new Error("Invalid OTP");
+        }
         user.OTP = null;
         user.OTP_Expires_At = null;
         user.Status = "verified";
         await user.save();
     
         const token = jwt.sign({ userId: user.GSC_ID }, process.env.JWT_SECRET, { expiresIn: "1h" });
-        return { message: "User verified successfully", token };
+        return { message: "User verified successfully", token, user };
       };
     
     resendOTP = async (email) => {

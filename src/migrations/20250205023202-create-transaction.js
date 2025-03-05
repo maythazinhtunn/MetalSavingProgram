@@ -29,10 +29,6 @@ module.exports = {
         type: Sequelize.STRING(10),
         allowNull: false,
       },
-      Unit: {
-        type: Sequelize.STRING(10),
-        allowNull: false,
-      },
       Amount: {
         type: Sequelize.DECIMAL(15, 5),
         allowNull: false,

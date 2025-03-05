@@ -28,35 +28,19 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.STRING(100),
         allowNull: false,
       },
-      USD: {
+      Unit: {
+        type: DataTypes.STRING(50),
+        allowNull: false,
+      },
+      Balance:{
         type: DataTypes.DECIMAL(15, 5),
         allowNull: true,
       },
-      SGD: {
-        type: DataTypes.DECIMAL(15, 5),
-        allowNull: true,
-      },
-      MYR: {
-        type: DataTypes.DECIMAL(15, 5),
-        allowNull: true,
-      },
-      XAU: {
-        type: DataTypes.DECIMAL(15, 5),
-        allowNull: true,
-      },
-      XAG: {
-        type: DataTypes.DECIMAL(15, 5),
-        allowNull: true,
-      },
-      XPT: {
-        type: DataTypes.DECIMAL(15, 5),
-        allowNull: true,
-      },
-      Open_Date: {
+      Created_at: {
         type: DataTypes.DATE,
         allowNull: true,
       },
-      Last_Updated: {
+      Updated_at: {
         type: DataTypes.DATE,
         allowNull: true,
       },

@@ -46,7 +46,7 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: true,
       },
       OTP: {
-        type: DataTypes.STRING(5),
+        type: DataTypes.STRING(6),
         allowNull: true,
       },
       OTP_Expires_At: {

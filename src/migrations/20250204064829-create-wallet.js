@@ -22,36 +22,12 @@ module.exports = {
         type: Sequelize.STRING(100),
         allowNull: false,
       },
-      USD: {
+      Unit: {
+        type: Sequelize.STRING(50),
+        allowNull: false,
+      },
+      Balance: {
         type: Sequelize.DECIMAL(15, 5),
-        allowNull: true,
-      },
-      SGD: {
-        type: Sequelize.DECIMAL(15, 5),
-        allowNull: true,
-      },
-      MYR: {
-        type: Sequelize.DECIMAL(15, 5),
-        allowNull: true,
-      },
-      XAU: {
-        type: Sequelize.DECIMAL(15, 5),
-        allowNull: true,
-      },
-      XAG: {
-        type: Sequelize.DECIMAL(15, 5),
-        allowNull: true,
-      },
-      XPT: {
-        type: Sequelize.DECIMAL(15, 5),
-        allowNull: true,
-      },
-      Open_Date: {
-        type: Sequelize.DATE,
-        allowNull: true,
-      },
-      Last_Updated: {
-        type: Sequelize.DATE,
         allowNull: true,
       },
       Update_Admin_ID: {
@@ -66,13 +42,13 @@ module.exports = {
         type: Sequelize.STRING(20),
         allowNull: true,
       },
-      createdAt: {
-        allowNull: false,
+      Created_at: {
         type: Sequelize.DATE,
+        allowNull: true,
       },
-      updatedAt: {
-        allowNull: false,
+      Updated_at: {
         type: Sequelize.DATE,
+        allowNull: true,
       },
     });
   },
