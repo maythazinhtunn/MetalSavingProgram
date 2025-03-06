@@ -1,6 +1,7 @@
 const { date } = require('joi');
 const authService = require('../services/authService');
 const walletService = require('../../Wallet/services/walletService')
+const authRepository = require('../repositories/authRepository')
 const { sequelize } = require('../../../models');
 class AuthController {
 
@@ -17,7 +18,7 @@ class AuthController {
         const transaction = await sequelize.transaction(); // Start a transaction
         try {
             const { email, otp } = req.body;
-            const { message, token, user } = await authService.verifyOTP(email, otp);
+            const { message, user } = await authService.verifyOTP(email, otp);
     
             if (!user) {
                 await transaction.rollback(); // Rollback transaction if user is not found
@@ -64,7 +65,7 @@ class AuthController {
     
             await transaction.commit(); // Commit transaction after all wallets are created successfully
     
-            res.status(200).json({ message, token, user });
+            res.status(200).json({ message });
         } catch (err) {
             await transaction.rollback(); // Rollback transaction on error
             res.status(400).json({ error: err.message });
@@ -85,11 +86,12 @@ class AuthController {
         try {
             const { email, password } = req.body;
             const { message, token, user } = await authService.loginUser(email, password);
-            res.status(200).json({ message, token, user });
+            res.status(200).json({ message , token, user });
         } catch (err) {
             res.status(401).json({ error: err.message });
         }
     };
+
 
 }
 
