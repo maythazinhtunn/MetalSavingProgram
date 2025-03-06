@@ -74,7 +74,8 @@ class AuthService {
         if (!isPasswordValid) throw new Error('Invalid password');
 
         const token = jwt.sign({ userId: user.GSC_ID }, process.env.JWT_SECRET, { expiresIn: '1h' });
-        return token;
+        return { message: "Login successful", token, user }
+        // return token;
     };
 
 }

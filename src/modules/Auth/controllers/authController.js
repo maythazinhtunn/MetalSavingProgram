@@ -84,8 +84,8 @@ class AuthController {
     login = async (req, res) => {
         try {
             const { email, password } = req.body;
-            const token = await authService.loginUser(email, password);
-            res.status(200).json({ message: 'Login successful', token });
+            const { message, token, user } = await authService.loginUser(email, password);
+            res.status(200).json({ message, token, user });
         } catch (err) {
             res.status(401).json({ error: err.message });
         }
