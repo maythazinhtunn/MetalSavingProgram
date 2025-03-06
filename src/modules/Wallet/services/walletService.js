@@ -5,9 +5,6 @@ const TransactionService = require('../../Transactions/services/transactionServi
 class WalletService {
   async createWallet(data) {
 
-    // let walletData = {...data,
-    //   Wallet_ID: this.generateWalletId()
-    // }
     try {
       return await walletRepository.createWallet(data);
     } catch (error) {
@@ -60,40 +57,44 @@ class WalletService {
     return await walletRepository.updateWallet(walletId, { balance: updatedBalance });
   }
 
-  async walletToWalletTransfer(fromWalletId, toWalletId, amount, type) {
-    if (amount <= 0) {
+  async walletToWalletTransfer(fromWalletId, toWalletId, Unit, Balance) {
+    if (Balance <= 0) {
         throw new Error('Amount must be greater than zero.');
     }
 
     const fromWallet = await walletRepository.getWalletById(fromWalletId);
     const toWallet = await walletRepository.getWalletById(toWalletId);
 
+    if(fromWallet.GSC_ID === toWallet.GSC_ID){
+      throw new Error('Cannot transfer to the same User wallet right now.');
+    }
+
     if (!fromWallet || !toWallet) {
         throw new Error('One or both wallets not found.');
     }
 
     const validTypes = ["USD", "SGD", "MYR", "XAU", "XAG", "XPT"];
-    if (!validTypes.includes(type)) {
-        throw new Error(`Invalid asset type: ${type}`);
+    if (!validTypes.includes(Unit)) {
+        throw new Error(`Invalid asset type: ${Unit}`);
     }
 
-    if (fromWallet[type] === undefined || toWallet[type] === undefined) {
-        throw new Error(`Wallets must support the ${type} asset for transfer.`);
+    if (fromWallet['Unit'] !== toWallet['Unit']) {
+        throw new Error(`Wallets must support the ${Unit} asset for transfer.`);
     }
 
-    if (fromWallet[type] < amount) {
-        throw new Error(`Insufficient ${type} balance in the source wallet.`);
+    if (fromWallet['Balance'] < Balance) {
+        throw new Error(`Insufficient ${Unit} balance in the source wallet.`);
     }
 
-    const updatedFromBalance = +fromWallet[type] - amount;
-    const updatedToBalance = +toWallet[type] + +amount;
+    const updatedFromBalance = +fromWallet['Balance'] - Balance;
+    const updatedToBalance = +toWallet['Balance'] + +Balance;
 
-    await walletRepository.updateWallet(fromWalletId, { [type]: updatedFromBalance, Last_Updated: new Date() });
-    await walletRepository.updateWallet(toWalletId, { [type]: updatedToBalance, Last_Updated: new Date() });
+    await walletRepository.updateWallet(fromWalletId, { Balance: updatedFromBalance, Updated_at: new Date() });
+    await walletRepository.updateWallet(toWalletId, { Balance: updatedToBalance, Updated_at: new Date() });
 
     // await TransactionService.createTransactionForWtoW(fromWalletId, toWalletId, amount, type, 1, 2);
 
-    return { fromWalletId, toWalletId, amount, type };
+    return { fromWalletId, toWalletId, Unit, Balance };
 }
 
 

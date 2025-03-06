@@ -12,17 +12,8 @@ module.exports = {
           key: 'Wallet_ID',
         },
       },
-      Unit: {
-        type: Sequelize.STRING(10),
-        allowNull: false,
-        primaryKey: true,
-      },
       Source_Wallet_ID: {
         type: Sequelize.STRING(20),
-        allowNull: false,
-      },
-      Source_Unit: {
-        type: Sequelize.STRING(10),
         allowNull: false,
       },
       Rate: {

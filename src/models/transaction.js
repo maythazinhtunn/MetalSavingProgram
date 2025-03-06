@@ -38,10 +38,6 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.STRING(10),
         allowNull: false,
       },
-      Unit: {
-        type: DataTypes.STRING(10),
-        allowNull: false,
-      },
       Amount: {
         type: DataTypes.DECIMAL(15, 5),
         allowNull: false,

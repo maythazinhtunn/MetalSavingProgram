@@ -33,20 +33,12 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.STRING(20),
         allowNull: false,
       },
-      Source_Unit: {
-        type: DataTypes.STRING(10),
-        allowNull: false,
-      },
       Source_Amount: {
         type: DataTypes.DECIMAL(15, 5),
         allowNull: false,
       },
       Destination_Wallet_ID: {
         type: DataTypes.STRING(20),
-        allowNull: false,
-      },
-      Target_Unit: {
-        type: DataTypes.STRING(10),
         allowNull: false,
       },
       Start_Date: {
@@ -65,6 +57,15 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.ENUM('active', 'suspended', 'stopped', 'completed'),
         allowNull: false,
         defaultValue: 'active',
+      },
+      Remaining_Frequency: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      Total_Collect: {
+        type: DataTypes.DECIMAL(15, 5),
+        allowNull: false,
+        defaultValue: 0.0
       },
     },
     {

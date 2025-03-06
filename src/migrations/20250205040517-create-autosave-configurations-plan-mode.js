@@ -16,20 +16,12 @@ module.exports = {
         type: Sequelize.STRING(20),
         allowNull: false,
       },
-      Source_Unit: {
-        type: Sequelize.STRING(10),
-        allowNull: false,
-      },
       Source_Amount: {
         type: Sequelize.DECIMAL(15, 5),
         allowNull: false,
       },
       Destination_Wallet_ID: {
         type: Sequelize.STRING(20),
-        allowNull: false,
-      },
-      Target_Unit: {
-        type: Sequelize.STRING(10),
         allowNull: false,
       },
       Start_Date: {
@@ -42,6 +34,14 @@ module.exports = {
       },
       Frequency: {
         type: Sequelize.INTEGER,
+        allowNull: false,
+      },
+      Remaining_Frequency: {
+        type: Sequelize.INTEGER,
+        allowNull: false,
+      },
+      Total_Collect: {
+        type: Sequelize.DECIMAL(15, 5),
         allowNull: false,
       },
       Status: {

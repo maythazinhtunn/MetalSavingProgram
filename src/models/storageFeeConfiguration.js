@@ -18,16 +18,8 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.STRING(20),
         primaryKey: true,
       },
-      Unit: {
-        type: DataTypes.STRING(10),
-        primaryKey: true,
-      },
       Source_Wallet_ID: {
         type: DataTypes.STRING(20),
-        allowNull: false,
-      },
-      Source_Unit: {
-        type: DataTypes.STRING(10),
         allowNull: false,
       },
       Rate: {

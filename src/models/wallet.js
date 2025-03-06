@@ -36,14 +36,6 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.DECIMAL(15, 5),
         allowNull: true,
       },
-      Created_at: {
-        type: DataTypes.DATE,
-        allowNull: true,
-      },
-      Updated_at: {
-        type: DataTypes.DATE,
-        allowNull: true,
-      },
       Update_Admin_ID: {
         type: DataTypes.STRING(20),
         allowNull: true,

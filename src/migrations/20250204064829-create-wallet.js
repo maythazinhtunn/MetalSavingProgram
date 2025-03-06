@@ -42,13 +42,15 @@ module.exports = {
         type: Sequelize.STRING(20),
         allowNull: true,
       },
-      Created_at: {
+      createdAt: {
         type: Sequelize.DATE,
-        allowNull: true,
+        allowNull: false,
+        defaultValue: Sequelize.literal("CURRENT_TIMESTAMP"),
       },
-      Updated_at: {
+      updatedAt: {
         type: Sequelize.DATE,
-        allowNull: true,
+        allowNull: false,
+        defaultValue: Sequelize.literal("CURRENT_TIMESTAMP"),
       },
     });
   },

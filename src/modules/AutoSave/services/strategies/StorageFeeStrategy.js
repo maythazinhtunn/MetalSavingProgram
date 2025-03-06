@@ -5,59 +5,59 @@ const livePrice = require("../../../LivePrice/liveprice");
 
 class StorageFeeStrategy {
     async execute(data={}) {
-        let storageFees = await this.getAllStorageFees();
-        const primaryWallet = await walletService.getPrimaryWallet();
+        // let storageFees = await this.getAllStorageFees();
+        // const primaryWallet = await walletService.getPrimaryWallet();
 
-        for(let storageFee of storageFees) {    
-            const userWallet = await walletService.getWalletById(storageFee.Wallet_ID);
+        // for(let storageFee of storageFees) {    
+        //     const userWallet = await walletService.getWalletById(storageFee.Wallet_ID);
 
-            let storageFeeForCurrentMonth;
-            if(storageFee.Source_Unit == storageFee.Unit){
-                const user_choose_pay_units = userWallet[storageFee.Source_Unit]
-                const storageFeeUnit = user_choose_pay_units * storageFee.Rate
-                let dailyStorageFee = storageFeeUnit / 365;
-                let numberOfDays = this.countDaysForCurrentMonth();
-                storageFeeForCurrentMonth = numberOfDays * dailyStorageFee;
-            }else {
+        //     let storageFeeForCurrentMonth;
+        //     if(storageFee.Source_Unit == storageFee.Unit){
+        //         const user_choose_pay_units = userWallet[storageFee.Source_Unit]
+        //         const storageFeeUnit = user_choose_pay_units * storageFee.Rate
+        //         let dailyStorageFee = storageFeeUnit / 365;
+        //         let numberOfDays = this.countDaysForCurrentMonth();
+        //         storageFeeForCurrentMonth = numberOfDays * dailyStorageFee;
+        //     }else {
 
-                //user choose unit different unit
-                const units_user_choose_to_pay_storagefee = userWallet[storageFee.Source_Unit]
+        //         //user choose unit different unit
+        //         const units_user_choose_to_pay_storagefee = userWallet[storageFee.Source_Unit]
 
-                //get user save metal storage fee
-                const storagefee_amount_of_save_metal = userWallet[storageFee.Unit] * storageFee.Rate
+        //         //get user save metal storage fee
+        //         const storagefee_amount_of_save_metal = userWallet[storageFee.Unit] * storageFee.Rate
 
-                //get exchange rate                
-                const exchangeRate = await this.getExchangeRate(storageFee.Source_Unit, storageFee.Unit);
+        //         //get exchange rate                
+        //         const exchangeRate = await this.getExchangeRate(storageFee.Source_Unit, storageFee.Unit);
 
-                //convert user save metal storage fee to target unit
-                const convertedStorageFeeUnit = storagefee_amount_of_save_metal * exchangeRate;
+        //         //convert user save metal storage fee to target unit
+        //         const convertedStorageFeeUnit = storagefee_amount_of_save_metal * exchangeRate;
 
-                //get daily storage fee in target unit
-                let dailyStorageFee = convertedStorageFeeUnit / 365;
+        //         //get daily storage fee in target unit
+        //         let dailyStorageFee = convertedStorageFeeUnit / 365;
 
-                //get number of days in current month
-                let numberOfDays = this.countDaysForCurrentMonth();
+        //         //get number of days in current month
+        //         let numberOfDays = this.countDaysForCurrentMonth();
 
-                //calculate the storage fee in month
-                storageFeeForCurrentMonth = numberOfDays * dailyStorageFee;
-            }
+        //         //calculate the storage fee in month
+        //         storageFeeForCurrentMonth = numberOfDays * dailyStorageFee;
+        //     }
 
-            await walletService.walletToWalletTransfer(
-                storageFee.Wallet_ID,
-                primaryWallet.Wallet_ID,
-                storageFeeForCurrentMonth,
-                storageFee.Source_Unit 
-            );
+        //     await walletService.walletToWalletTransfer(
+        //         storageFee.Wallet_ID,
+        //         primaryWallet.Wallet_ID,
+        //         storageFeeForCurrentMonth,
+        //         storageFee.Source_Unit 
+        //     );
 
-            await transactionService.createTransactionForAutoSave(
-                storageFee.Wallet_ID,
-                userWallet == null ? '0' : userWallet.GSC_ID,
-                storageFee.Source_Unit,
-                storageFeeForCurrentMonth,
-                storageFee.Source_Unit,
-                'CR'
-            );
-        }
+        //     await transactionService.createTransactionForAutoSave(
+        //         storageFee.Wallet_ID,
+        //         userWallet == null ? '0' : userWallet.GSC_ID,
+        //         storageFee.Source_Unit,
+        //         storageFeeForCurrentMonth,
+        //         storageFee.Source_Unit,
+        //         'CR'
+        //     );
+        // }
 
         // await this.updatePrimary();
     }
