@@ -62,18 +62,29 @@ class TransactionController {
   async getTransactionByWalletandUser(req, res) {
     try {
       const result = {};
-      const {walletId, userId} = req.params;
+      const { walletId, userId } = req.params;
+
+      // Fetch the Unit from the wallet table based on walletId
+      const wallet = await walletService.getWalletById(walletId); // Assuming you have a walletService to fetch wallet details
+      if (!wallet) {
+          throw new Error("Wallet not found");
+      }
+      const walletUnit = wallet.Unit; // Extract the Unit from the wallet
+
+      // Fetch transactions for the given walletId and userId
       let values = await transactionService.getTransactionByWalletAndUser(walletId, userId);
-      values.forEach(({ Unit, DR_CR, Amount }) => {
-          if (!result[Unit]) {
-              result[Unit] = { CR: 0, DR: 0 };
+
+      // Process transactions using the Unit from the wallet table
+      values.forEach(({ DR_CR, Amount }) => {
+          if (!result[walletUnit]) {
+              result[walletUnit] = { CR: 0, DR: 0 };
           }
-          result[Unit][DR_CR] += parseFloat(Amount);
+          result[walletUnit][DR_CR] += parseFloat(Amount);
       });
 
       res.json(result);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+        res.status(400).json({ error: error.message });
     }
   }
 
