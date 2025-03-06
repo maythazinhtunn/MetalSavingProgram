@@ -227,23 +227,7 @@ class SaveMetalStrategy {
             isHoliday: holidayList.includes(todayDateString),
         };
     }
-
-    async get10AmPrices() {
-        return await livePrice.readDataFromFile();
-        // this.price = {
-        //     "XAUSGD.GSW": 3572.051,
-        //     "XAGSGD.GSW": 41.74945,
-        //     "XPTSGD.GSW": 1294.112,
-        //     "XAUUSD.GSW": 2876.98,
-        //     "XAGUSD.GSW": 32.874,
-        //     "XPTUSD.GSW": 1004.2814,
-        //     "SGD": 1.35,
-        // };
-
-    }
 }
 
-let save = new SaveMetalStrategy();
-save.execute({});
 
 module.exports = SaveMetalStrategy;
