@@ -85,13 +85,26 @@ class AuthController {
     login = async (req, res) => {
         try {
             const { email, password } = req.body;
-            const { message, token, user } = await authService.loginUser(email, password);
-            res.status(200).json({ message , token, user });
+            const { message, userId } = await authService.loginUser(email, password);
+            res.status(200).json({ message , userId });
         } catch (err) {
             res.status(401).json({ error: err.message });
         }
     };
 
+    verifyLogInOTP = async (req, res) => {
+        try {
+            const { email, otp } = req.body;
+            const { message, token , user } = await authService.verifyLogInOTP(email, otp);
+    
+            if (!user) {
+                return res.status(400).json({ error: "Invalid OTP or user not found" });
+            }  
+            res.status(200).json({ message , token, user });
+        } catch (err) {
+            res.status(400).json({ error: err.message });
+        }
+    };
 
 }
 

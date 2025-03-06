@@ -32,7 +32,7 @@ class UserService {
       "Username": data.username,
       "Email": data.email,
       "Phone_Number": data.phone_number,
-      "First_Name": data.frist_name,
+      "First_Name": data.first_name,
       "Last_Name": data.last_name,
       "Password": hashedPassword,
       "OTP": otp,
