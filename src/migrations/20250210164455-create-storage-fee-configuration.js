@@ -2,18 +2,21 @@
 
 module.exports = {
   up: async (queryInterface, Sequelize) => {
-    // Create the storage_fee_configuration table
-    await queryInterface.createTable('storage_fee_configuration', {
-      wallet_id: {
+    await queryInterface.createTable('Storage_Fee_Configuration', {
+      Wallet_ID: {
         type: Sequelize.STRING(20),
         allowNull: false,
         primaryKey: true,
+        references: {
+          model: 'Wallets',
+          key: 'Wallet_ID',
+        },
       },
-      source_wallet_id: {
+      Source_Wallet_ID: {
         type: Sequelize.STRING(20),
         allowNull: false,
       },
-      rate: {
+      Rate: {
         type: Sequelize.DECIMAL(15, 5),
         allowNull: false,
         validate: {
@@ -24,58 +27,18 @@ module.exports = {
           },
         },
       },
-      created_at: {
-        type: Sequelize.DATE,
+      createdAt: {
         allowNull: false,
-        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
+        type: Sequelize.DATE,
       },
-      updated_at: {
-        type: Sequelize.DATE,
+      updatedAt: {
         allowNull: false,
-        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
+        type: Sequelize.DATE,
       },
     });
-
-    // Add foreign key constraint for wallet_id referencing wallets table
-    await queryInterface.addConstraint('storage_fee_configuration', {
-      fields: ['wallet_id'],
-      type: 'foreign key',
-      references: {
-        table: 'wallets', // Name of the referenced table
-        field: 'wallet_id', // Primary key in the referenced table
-      },
-      onUpdate: 'CASCADE',
-      onDelete: 'CASCADE',
-    });
-
-    // Add foreign key constraint for source_wallet_id referencing wallets table
-    // await queryInterface.addConstraint('storage_fee_configuration', {
-    //   fields: ['source_wallet_id'],
-    //   type: 'foreign key',
-    //   name: 'fk_storage_fee_source_wallets',
-    //   references: {
-    //     table: 'wallets', // Name of the referenced table
-    //     field: 'wallet_id', // Primary key in the referenced table
-    //   },
-    //   onUpdate: 'CASCADE',
-    //   onDelete: 'CASCADE',
-    // });
   },
 
   down: async (queryInterface, Sequelize) => {
-    try {
-      // Check if table exists before proceeding
-      const tableExists = await queryInterface.describeTable('storage_fee_configuration').catch(() => null);
-
-      if (tableExists) {
-
-        // Drop the storage_fee_configuration table
-        await queryInterface.dropTable('storage_fee_configuration');
-      } else {
-        console.warn('Table "storage_fee_configuration" does not exist. Skipping...');
-      }
-    } catch (error) {
-      console.error('Error in migration rollback:', error);
-    }
+    await queryInterface.dropTable('Storage_Fee_Configuration');
   },
 };
