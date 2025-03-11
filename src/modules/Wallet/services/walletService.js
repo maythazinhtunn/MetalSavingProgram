@@ -61,9 +61,9 @@ class WalletService {
     if (Balance <= 0) {
         throw new Error('Amount must be greater than zero.');
     }
-
     const fromWallet = await walletRepository.getWalletById(fromWalletId);
     const toWallet = await walletRepository.getWalletById(toWalletId);
+
 
     if(fromWallet.gsc_id === toWallet.gsc_id){
       throw new Error('Cannot transfer to the same User wallet right now.');
@@ -85,12 +85,15 @@ class WalletService {
     if (fromWallet['Balance'] < Balance) {
         throw new Error(`Insufficient ${Unit} balance in the source wallet.`);
     }
+    const fromWalletBalance = parseFloat(fromWallet['balance']); // Ensure correct case
+    const toWalletBalance = parseFloat(toWallet['balance']); // Ensure correct case
+    
+    const updatedFromBalance = fromWalletBalance - parseFloat(Balance);
+    const updatedToBalance = toWalletBalance + parseFloat(Balance);
 
-    const updatedFromBalance = +fromWallet['Balance'] - Balance;
-    const updatedToBalance = +toWallet['Balance'] + +Balance;
 
-    await walletRepository.updateWallet(fromWalletId, { Balance: updatedFromBalance, Updated_at: new Date() });
-    await walletRepository.updateWallet(toWalletId, { Balance: updatedToBalance, Updated_at: new Date() });
+    await walletRepository.updateWallet(fromWalletId, { balance: updatedFromBalance, updated_at: new Date() });
+    await walletRepository.updateWallet(toWalletId, { balance: updatedToBalance, updated_at: new Date() });
 
     // await TransactionService.createTransactionForWtoW(fromWalletId, toWalletId, amount, type, 1, 2);
 

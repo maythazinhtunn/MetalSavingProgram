@@ -1,8 +1,9 @@
 const transactionRepository = require("../repositories/transactionRepository");
-const walletService = require("../../Wallet/services/walletService");
 const { v4: uuidv4 } = require('uuid');
 const path = require('path');
 const fs = require('fs');
+
+
 
 class TransactionService {
   async createTransaction(data) {
@@ -42,6 +43,7 @@ class TransactionService {
   }
 
   async createTransactionForAutoSave(wallet_id, gsc_id, target_unit, amount, source_unit, DR_CR){
+
     let tradeId = await this.getTradeID();
     const transactionData = {
       transaction_id: this.genTransactionID(),
@@ -136,7 +138,7 @@ class TransactionService {
     for (const item of data) {
         const { wallet_id, dr_cr, amount } = item;
         const amountNumber = parseFloat(amount);
-
+        const walletService = require('../../Wallet/services/walletService'); 
         // Fetch the unit from the Wallet table
         const wallet = await walletService.getWalletById(wallet_id);
 

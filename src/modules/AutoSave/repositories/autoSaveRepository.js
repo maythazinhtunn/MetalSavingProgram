@@ -1,5 +1,6 @@
 const { AutosaveConfigurationsGoalMode, AutosaveConfigurationsPlanMode } = require('../../../models');
 const { Op } = require("sequelize");
+const { update } = require('../../Transactions/repositories/transactionRepository');
 
 const createAutoSave = () => {
   return "createAutoSave" 
@@ -10,16 +11,22 @@ const updatePlanAutoSave = () => {
 };
 
 const updateTotalCollectFreq = async (planId, newRemainingFrequency, newTotalCollect, newStatus) => {
-  await AutosaveConfigurationsPlanMode.update(
+  try {
+    
+    await AutosaveConfigurationsPlanMode.update(
       { 
-          Remaining_Frequency: newRemainingFrequency,
-          Total_Collect: newTotalCollect,
-          Status: newStatus
+        remaining_frequency: newRemainingFrequency,
+        total_collect: newTotalCollect,
+        status: newStatus,
+        updated_at: new Date()
       },
       { 
-          where: { plan_id: planId } 
+        where: { plan_id: planId } 
       }
-  );
+    );
+  } catch (error) {
+    console.error('Error updating record:', error);
+  }
 };
 
 const getAllGoalAutoSaves = async(page = 1, pageSize = 10) => {

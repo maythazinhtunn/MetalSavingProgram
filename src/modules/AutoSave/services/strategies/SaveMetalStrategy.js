@@ -21,6 +21,7 @@ class SaveMetalStrategy {
             // Fetch prices once and cache them
             // this.price = await this.get10AmPrices();
             this.price = await livePrice.readDataFromFile()
+            console.log("This price:", JSON.stringify(this.price, null, 2));
 
             // Get available plans and goals
             const availablePlans = await this.getAvailablePlaneBaseAutoSave();
@@ -104,7 +105,7 @@ class SaveMetalStrategy {
                 unit,
                 amounts.CR[unit],
                 'SGD',
-                'CR'
+                'DR'
             );
         }
         
@@ -116,7 +117,7 @@ class SaveMetalStrategy {
                 unit,
                 amounts.DR[unit],
                 'SGD',
-                'DR'
+                'CR'
             );
         }
 
@@ -129,34 +130,34 @@ class SaveMetalStrategy {
     async saveMetalPlan(autoSave) {
         try {
 
-            console.log("AutoSave Data:", JSON.stringify(autoSave, null, 2));
-
             const { plan_id, source_wallet_id, source_amount, destination_wallet_id, frequency, remaining_frequency, total_collect , status} = autoSave;
-            console.log("source wallet id:"+ source_wallet_id)
             const userSourceWallet = await walletService.getWalletById(source_wallet_id);
             const userDestWallet = await walletService.getWalletById(destination_wallet_id);
 
-            console.log("userSourceWallet:"+ userSourceWallet)
 
             let Source_Unit = userSourceWallet.unit;
-            console.log("Source:"+ Source_Unit)
             let Target_Unit = userDestWallet.unit;
-            console.log("Target:"+Target_Unit)
 
             const primaryWalletSource_Unit = await walletService.getPrimaryWallet(`${Source_Unit}_Wallet`);
             const primaryWalletTarget_Unit = await walletService.getPrimaryWallet(`${Target_Unit}_Wallet`);
-            console.log("primaryWalletSource_Unit:"+ primaryWalletSource_Unit)
-            console.log("primaryWalletTarget_Unit:"+ primaryWalletTarget_Unit)
+
             
             // Calculate daily save amount
             let dailySaveAmount = source_amount / frequency;
+            let dailySaveAmountSGD = 0
+
+            console.log("DailySaveAmount"+dailySaveAmount )
             if (Source_Unit === 'USD') {
-                dailySaveAmount *= this.price.SGD;
+                dailySaveAmountSGD = dailySaveAmount * this.price["USDSGD.GS"]; 
             }//need to also add for MYR?
-    
+            else{
+                dailySaveAmountSGD = dailySaveAmount
+            }
+            console.log("dailySaveAmount"+dailySaveAmountSGD )
+
             // Convert to target unit (XAU, XAG, XPT)
-            const dailySaveAmountOz = this.convertToTargetUnit(dailySaveAmount, Target_Unit);
-    
+            const dailySaveAmountOz = this.convertToTargetUnit(dailySaveAmountSGD, Target_Unit);
+            
             // Perform wallet transfer from admin to user
             await walletService.walletToWalletTransfer(
                 primaryWalletTarget_Unit.wallet_id,
@@ -192,15 +193,16 @@ class SaveMetalStrategy {
                 Source_Unit,
                 'CR'
             );  
+
             // Reduce Remaining Frequency count by 1
             let updatedFrequency = remaining_frequency - 1;
-    
+            
             // Update the total collected amount
             let updatedTotalCollect = parseFloat(total_collect || 0) + dailySaveAmountOz;
-    
+
+
             // If frequency reaches 0, mark the plan as 'completed'
             let updatedStatus = updatedFrequency === 0 ? 'completed' : status;
-    
             // Update the database
             await updateTotalCollectFreq(plan_id, updatedFrequency, updatedTotalCollect, updatedStatus);
     

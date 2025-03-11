@@ -42,15 +42,21 @@ class WalletRepository {
   }
 
   async updateWallet(walletId, data) {
+    console.log("Update Wallet", walletId, data);
+
+    if (!data || Object.keys(data).length === 0) {
+        throw new Error("No data provided for update.");
+    }
+
     const wallet = await Wallet.findOne({ where: { wallet_id: walletId } });
 
     if (!wallet) {
-      throw new Error("Wallet not found.") 
+        throw new Error("Wallet not found.");
     }
 
     await wallet.update(data);
     return wallet;
-  }
+}
 
   // async getPrimaryWallet(walletName){
   //   return await Wallet.findOne({ where: { Wallet_Name: walletName , GSC_ID: 'IND_00000000001'}, raw: true });
