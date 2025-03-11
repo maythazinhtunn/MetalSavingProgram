@@ -1,88 +1,91 @@
 'use strict';
 module.exports = {
   up: async (queryInterface, Sequelize) => {
-    await queryInterface.createTable('OnBoarding_Users', {
-      GSC_ID: {
+    await queryInterface.createTable('auto_save_users', {
+      gsc_id: {
         type: Sequelize.STRING(50),
         primaryKey: true,
       },
-      Username: {
+      username: {
         type: Sequelize.STRING(50),
         unique: true,
       },
-      Email: {
+      email: {
         type: Sequelize.STRING(100),
         unique: true,
         allowNull: false,
       },
-      Password: {
+      password: {
         type: Sequelize.STRING(255),
         allowNull: false,
       },
-      Phone_Number: {
+      phone_number: {
         type: Sequelize.STRING(15),
       },
-      First_Name: {
+      first_name: {
         type: Sequelize.STRING(50),
       },
-      Last_Name: {
+      last_name: {
         type: Sequelize.STRING(50),
       },
-      Profile_Picture: {
+      profile_picture: {
         type: Sequelize.STRING(255),
       },
-      OTP: {
+      otp: {
         type: Sequelize.STRING(6),
       },
-      OTP_Expires_At: {
+      otp_expires_at: {
         type: Sequelize.DATE,
       },
-      Password_Reset_Token: {
+      password_reset_token: {
         type: Sequelize.STRING(255),
       },
-      Password_Reset_Expires: {
+      password_reset_expires: {
         type: Sequelize.DATE,
       },
-      Email_Verified_At: {
+      email_verified_at: {
         type: Sequelize.DATE,
       },
-      Phone_Verified_At: {
+      phone_verified_at: {
         type: Sequelize.DATE,
       },
-      Two_Factor_Enabled: {
+      two_factor_enabled: {
         type: Sequelize.BOOLEAN,
         defaultValue: false,
       },
-      Role: {
+      role: {
         type: Sequelize.STRING(20),
         defaultValue: 'user',
       },
-      Status: {
+      status: {
         type: Sequelize.STRING(20),
         defaultValue: 'pending',
       },
-      Is_Locked: {
+      is_locked: {
         type: Sequelize.BOOLEAN,
         defaultValue: false,
       },
-      Created_At: {
-        type: Sequelize.DATE,
-        defaultValue: Sequelize.NOW,
-      },
-      Updated_At: {
-        type: Sequelize.DATE,
-        defaultValue: Sequelize.NOW,
-      },
-      Last_Login_At: {
+      last_login_at: {
         type: Sequelize.DATE,
       },
-      Failed_Login_Attempts: {
+      failed_login_attempts: {
         type: Sequelize.INTEGER,
         defaultValue: 0,
+      },
+      created_at: {
+        type: Sequelize.DATE,
+        allowNull: false,
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
+      },
+      updated_at: {
+        type: Sequelize.DATE,
+        allowNull: false,
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
+        onUpdate: Sequelize.literal('CURRENT_TIMESTAMP'),
       },
     });
   },
   down: async (queryInterface, Sequelize) => {
-    await queryInterface.dropTable('OnBoarding_Users');
+    await queryInterface.dropTable('auto_save_users');
   },
 };

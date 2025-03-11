@@ -1,93 +1,121 @@
-"use strict";
+'use strict';
 
 module.exports = {
   up: async (queryInterface, Sequelize) => {
-    await queryInterface.createTable("Autosave_Configurations_Plan_Mode", {
-      Plan_ID: {
+    // Create the autosave_configurations_plan_mode table
+    await queryInterface.createTable('autosave_configurations_plan_mode', {
+      plan_id: {
         type: Sequelize.STRING(20),
         allowNull: false,
         primaryKey: true,
       },
-      Plan_Name: {
+      plan_name: {
         type: Sequelize.STRING(100),
         allowNull: false,
       },
-      Source_Wallet_ID: {
+      source_wallet_id: {
         type: Sequelize.STRING(20),
         allowNull: false,
       },
-      Source_Amount: {
+      source_amount: {
         type: Sequelize.DECIMAL(15, 5),
         allowNull: false,
       },
-      Destination_Wallet_ID: {
+      destination_wallet_id: {
         type: Sequelize.STRING(20),
         allowNull: false,
       },
-      Start_Date: {
+      start_date: {
         type: Sequelize.DATE,
         allowNull: false,
       },
-      End_Date: {
+      end_date: {
         type: Sequelize.DATE,
         allowNull: false,
       },
-      Frequency: {
+      frequency: {
         type: Sequelize.INTEGER,
         allowNull: false,
       },
-      Remaining_Frequency: {
+      remaining_frequency: {
         type: Sequelize.INTEGER,
         allowNull: false,
       },
-      Total_Collect: {
+      total_collect: {
         type: Sequelize.DECIMAL(15, 5),
         allowNull: false,
       },
-      Status: {
-        type: Sequelize.ENUM("active", "suspended", "stopped", "completed"),
+      status: {
+        type: Sequelize.ENUM('active', 'suspended', 'stopped', 'completed'),
         allowNull: false,
-        defaultValue: "active",
+        defaultValue: 'active',
       },
-      createdAt: {
+      gsc_id: {
+        type: Sequelize.STRING(50),
+        allowNull: true,
+      },
+      created_at: {
         type: Sequelize.DATE,
         allowNull: false,
-        defaultValue: Sequelize.literal("CURRENT_TIMESTAMP"),
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
       },
-      updatedAt: {
+      updated_at: {
         type: Sequelize.DATE,
         allowNull: false,
-        defaultValue: Sequelize.literal("CURRENT_TIMESTAMP"),
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
+        onUpdate: Sequelize.literal('CURRENT_TIMESTAMP'),
       },
     });
 
-    await queryInterface.addConstraint("Autosave_Configurations_Plan_Mode", {
-      fields: ["Source_Wallet_ID"],
-      type: "foreign key",
-      name: "fk_autosave_plan_source_wallet",
+    // Add foreign key constraint for source_wallet_id referencing wallets table
+    await queryInterface.addConstraint('autosave_configurations_plan_mode', {
+      fields: ['source_wallet_id'],
+      type: 'foreign key',
       references: {
-        table: "Wallets",
-        field: "Wallet_ID",
+        table: 'wallets', 
+        field: 'wallet_id',
       },
-      onUpdate: "CASCADE",
-      onDelete: "CASCADE",
+      onUpdate: 'CASCADE',
+      onDelete: 'CASCADE',
     });
 
-    await queryInterface.addConstraint("Autosave_Configurations_Plan_Mode", {
-      fields: ["Destination_Wallet_ID"],
-      type: "foreign key",
-      name: "fk_autosave_plan_destination_wallet",
+    // Add foreign key constraint for destination_wallet_id referencing wallets table
+    await queryInterface.addConstraint('autosave_configurations_plan_mode', {
+      fields: ['destination_wallet_id'],
+      type: 'foreign key',
       references: {
-        table: "Wallets",
-        field: "Wallet_ID",
+        table: 'wallets', 
+        field: 'wallet_id',
       },
-      onUpdate: "CASCADE",
-      onDelete: "CASCADE",
+      onUpdate: 'CASCADE',
+      onDelete: 'CASCADE',
+    });
+
+    // Add foreign key constraint for gsc_id referencing users table
+    await queryInterface.addConstraint('autosave_configurations_plan_mode', {
+      fields: ['gsc_id'],
+      type: 'foreign key',
+      references: {
+        table: 'auto_save_users', 
+        field: 'gsc_id',
+      },
+      onUpdate: 'CASCADE', 
+      onDelete: 'SET NULL',
     });
   },
 
   down: async (queryInterface, Sequelize) => {
-    await queryInterface.dropTable("Autosave_Configurations_Plan_Mode");
+  try {
+    // Check if table exists before attempting to remove constraints
+    const tableExists = await queryInterface.describeTable('autosave_configurations_plan_mode');
+    if (tableExists) {
+    // Drop table if it exists
+    await queryInterface.dropTable('autosave_configurations_plan_mode').catch(() => {});
+    }
+    
+
+  } catch (error) {
+    console.error('Error in migration rollback:', error);
+  }
   },
 };
-"use strict";
