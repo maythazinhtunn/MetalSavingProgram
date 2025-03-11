@@ -1,68 +1,94 @@
-"use strict";
+'use strict';
 
 module.exports = {
   up: async (queryInterface, Sequelize) => {
-    await queryInterface.createTable("Transactions", {
-      Transaction_ID: {
+    // Create the transactions table
+    await queryInterface.createTable('transactions', {
+      transaction_id: {
         type: Sequelize.UUID,
         defaultValue: Sequelize.UUIDV4,
         allowNull: false,
         primaryKey: true,
       },
-      Trade_ID: {
+      trade_id: {
         type: Sequelize.STRING(20),
         allowNull: false,
       },
-      Timestamp: {
+      timestamp: {
         type: Sequelize.DATE,
         allowNull: false,
       },
-      User_ID: {
+      gsc_id: {
         type: Sequelize.STRING(20),
         allowNull: false,
       },
-      Wallet_ID: {
+      wallet_id: {
         type: Sequelize.STRING(20),
         allowNull: false,
       },
-      DR_CR: {
+      dr_cr: {
         type: Sequelize.STRING(10),
         allowNull: false,
       },
-      Amount: {
+      amount: {
         type: Sequelize.DECIMAL(15, 5),
         allowNull: false,
       },
-      Ref: {
+      ref: {
         type: Sequelize.STRING(255),
         allowNull: true,
       },
-      createdAt: {
+      created_at: {
         type: Sequelize.DATE,
         allowNull: false,
-        defaultValue: Sequelize.literal("CURRENT_TIMESTAMP"),
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
       },
-      updatedAt: {
+      updated_at: {
         type: Sequelize.DATE,
         allowNull: false,
-        defaultValue: Sequelize.literal("CURRENT_TIMESTAMP"),
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
+        onUpdate: Sequelize.literal('CURRENT_TIMESTAMP'),
       },
     });
 
-    await queryInterface.addConstraint("Transactions", {
-      fields: ["Wallet_ID"],
-      type: "foreign key",
-      name: "fk_transactions_wallets",
+    // Add foreign key constraint for user_id referencing users table
+    await queryInterface.addConstraint('transactions', {
+      fields: ['gsc_id'],
+      type: 'foreign key',
       references: {
-        table: "Wallets",
-        field: "Wallet_ID",
+        table: 'auto_save_users', // Name of the referenced table
+        field: 'gsc_id', // Primary key in the referenced table
       },
-      onUpdate: "CASCADE",
-      onDelete: "CASCADE",
+      onUpdate: 'CASCADE',
+      onDelete: 'CASCADE',
+    });
+
+    // Add foreign key constraint for wallet_id referencing wallets table
+    await queryInterface.addConstraint('transactions', {
+      fields: ['wallet_id'],
+      type: 'foreign key',
+      references: {
+        table: 'wallets', // Name of the referenced table
+        field: 'wallet_id', // Primary key in the referenced table
+      },
+      onUpdate: 'CASCADE',
+      onDelete: 'CASCADE',
     });
   },
 
   down: async (queryInterface, Sequelize) => {
-    await queryInterface.dropTable("Transactions");
+    try {
+      // Check if table exists before proceeding
+      const tableExists = await queryInterface.describeTable('transactions').catch(() => null);
+      
+      if (tableExists) {
+        // Drop the transactions table
+        await queryInterface.dropTable('transactions');
+      } else {
+        console.warn('Table "transactions" does not exist. Skipping...');
+      }
+    } catch (error) {
+      console.error('Error in migration rollback:', error);
+    }
   },
 };

@@ -38,8 +38,8 @@ class WalletService {
     return await walletRepository.deleteWallet(walletId);
   }
 
-  async getPrimaryWallet() {
-   return await walletRepository.getPrimaryWallet();
+  async getPrimaryWallet(walletName) {
+   return await walletRepository.getPrimaryWallet(walletName);
   }
 
   // Add funds to a wallet
@@ -65,7 +65,7 @@ class WalletService {
     const fromWallet = await walletRepository.getWalletById(fromWalletId);
     const toWallet = await walletRepository.getWalletById(toWalletId);
 
-    if(fromWallet.GSC_ID === toWallet.GSC_ID){
+    if(fromWallet.gsc_id === toWallet.gsc_id){
       throw new Error('Cannot transfer to the same User wallet right now.');
     }
 
@@ -104,19 +104,15 @@ class WalletService {
 
     for (let user of users) {
       await this.createWallet({
-        GSC_ID: user.Id,
-        Wallet_Name: `${user.First_Name} ${user.Last_Name}'s Wallet`,
-        USD: 0,
-        SGD: 0,
-        MYR: 0,
-        XAU: 0,
-        XAG: 0,
-        XPT: 0,
-        Open_Date: new Date(),
-        Last_Updated: new Date(),
-        Update_Admin_ID: null,
-        Wallet_Status: 'Active',
-        KYC_Status: 'Approved'  // Assuming all users are approved for KYC
+        gsc_id: user.gsc_id,
+        wallet_name: `${user.first_Name} ${user.last_Name}'s Wallet`,
+        unit: 0,
+        balance: 0,
+        created_at: new Date(),
+        updated_at: new Date(),
+        update_admin_id: null,
+        wallet_status: 'Active',
+        kyc_status: 'Approved'  // Assuming all users are approved for KYC
       })
     }
 

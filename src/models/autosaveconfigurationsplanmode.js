@@ -1,95 +1,107 @@
-"use strict";
-const { Model } = require("sequelize");
+'use strict';
+const { Model } = require('sequelize');
 
 module.exports = (sequelize, DataTypes) => {
   class AutosaveConfigurationsPlanMode extends Model {
     static associate(models) {
+      // Association with Wallet (source wallet)
       AutosaveConfigurationsPlanMode.belongsTo(models.Wallet, {
-        foreignKey: "Source_Wallet_ID",
-        as: "SourceWallet",
-        onDelete: "CASCADE",
+        foreignKey: 'source_wallet_id',
+        onDelete: 'CASCADE',
       });
 
+      // Association with Wallet (destination wallet)
       AutosaveConfigurationsPlanMode.belongsTo(models.Wallet, {
-        foreignKey: "Destination_Wallet_ID",
-        as: "DestinationWallet",
-        onDelete: "CASCADE",
+        foreignKey: 'destination_wallet_id',
+        onDelete: 'CASCADE',
+      });
+
+      // Association with User (gsc_id)
+      AutosaveConfigurationsPlanMode.belongsTo(models.Auto_Save_User, {
+        foreignKey: 'gsc_id',
+        onDelete: 'CASCADE',
       });
     }
   }
 
   AutosaveConfigurationsPlanMode.init(
     {
-      Plan_ID: {
+      plan_id: {
         type: DataTypes.STRING(20),
         primaryKey: true,
         allowNull: false,
       },
-      Plan_Name: {
+      plan_name: {
         type: DataTypes.STRING(100),
         allowNull: false,
       },
-      Source_Wallet_ID: {
+      source_wallet_id: {
         type: DataTypes.STRING(20),
         allowNull: false,
       },
-      Source_Amount: {
+      source_amount: {
         type: DataTypes.DECIMAL(15, 5),
         allowNull: false,
       },
-      Destination_Wallet_ID: {
+      destination_wallet_id: {
         type: DataTypes.STRING(20),
         allowNull: false,
       },
-      Start_Date: {
+      start_date: {
         type: DataTypes.DATE,
         allowNull: false,
       },
-      End_Date: {
+      end_date: {
         type: DataTypes.DATE,
         allowNull: false,
       },
-      Frequency: {
+      frequency: {
         type: DataTypes.INTEGER,
         allowNull: false,
       },
-      Status: {
+      status: {
         type: DataTypes.ENUM('active', 'suspended', 'stopped', 'completed'),
         allowNull: false,
         defaultValue: 'active',
       },
-      Remaining_Frequency: {
+      remaining_frequency: {
         type: DataTypes.INTEGER,
         allowNull: false,
       },
-      Total_Collect: {
+      total_collect: {
         type: DataTypes.DECIMAL(15, 5),
         allowNull: false,
-        defaultValue: 0.0
+        defaultValue: 0.0,
+      },
+      gsc_id: {
+        type: DataTypes.STRING(20),
+        allowNull: true,
       },
     },
     {
       sequelize,
-      modelName: "AutosaveConfigurationsPlanMode",
-      tableName: "Autosave_Configurations_Plan_Mode",
-      timestamps: true, 
+      modelName: 'AutosaveConfigurationsPlanMode',
+      tableName: 'autosave_configurations_plan_mode', 
+      timestamps: true,
+      createdAt: 'created_at',
+      updatedAt: 'updated_at',
       hooks: {
         async beforeValidate(instance) {
-          if (!instance.Plan_ID) {
+          if (!instance.plan_id) {
             const lastEntry = await AutosaveConfigurationsPlanMode.findOne({
-              order: [["Plan_ID", "DESC"]],
+              order: [['plan_id', 'DESC']], 
             });
 
-            let newId = "PLAN000000001";
-            if (lastEntry && lastEntry.Plan_ID) {
-              const lastNumber = parseInt(lastEntry.Plan_ID.replace("PLAN", ""), 10);
-              newId = `PLAN${String(lastNumber + 1).padStart(9, "0")}`;
+            let newId = 'PLAN000000001';
+            if (lastEntry && lastEntry.plan_id) {
+              const lastNumber = parseInt(lastEntry.plan_id.replace('PLAN', ''), 10);
+              newId = `PLAN${String(lastNumber + 1).padStart(9, '0')}`;
             }
 
-            instance.Plan_ID = newId;
+            instance.plan_id = newId;
           }
         },
-      }
+      },
     }
   );
 

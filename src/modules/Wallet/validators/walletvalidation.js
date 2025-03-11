@@ -1,15 +1,15 @@
 const Joi = require('joi');
 
 const walletSchema = Joi.object({
-  GSC_ID: Joi.string().max(20).optional(),
-  Wallet_Name: Joi.string().max(100).required(),
-  Unit: Joi.string().max(50).required(),
-  Balance: Joi.number().precision(5).optional(),
-  Created_at: Joi.date().optional(),
-  Updated_at: Joi.date().optional(),
-  Update_Admin_ID: Joi.string().max(20).optional(),
-  Wallet_Status: Joi.string().max(20).optional(),
-  KYC_Status: Joi.string().max(20).optional(),
+  gsc_id: Joi.string().max(20).optional(),
+  wallet_name: Joi.string().max(100).required(),
+  unit: Joi.string().max(50).required(),
+  balance: Joi.number().precision(5).optional(),
+  created_at: Joi.date().optional(),
+  updated_at: Joi.date().optional(),
+  update_admin_id: Joi.string().max(20).optional(),
+  wallet_status: Joi.string().max(20).optional(),
+  kyc_status: Joi.string().max(20).optional(),
 });
 
 const validateWallet = (data) => {
@@ -17,10 +17,10 @@ const validateWallet = (data) => {
 };
 
 const transferWalletSchmea = Joi.object({
-  Source_Wallet_ID: Joi.string().required(),
-  Destination_Wallet_ID: Joi.string().required(),
-  Unit: Joi.string().valid('USD', 'SGD', 'MYR', 'XAU', 'XAG', 'XPT').required(),
-  Balance: Joi.number().required()
+  source_wallet_id: Joi.string().required(),
+  destination_wallet_id: Joi.string().required(),
+  unit: Joi.string().valid('USD', 'SGD', 'MYR', 'XAU', 'XAG', 'XPT').required(),
+  balance: Joi.number().required()
 })
 
 const validateTransferWallet = (data) => {

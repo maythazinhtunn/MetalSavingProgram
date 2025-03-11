@@ -42,15 +42,15 @@ class AuthController {
             for (const walletType of walletTypes) {
                 const date = new Date();
                 const walletData = {
-                    GSC_ID: user.GSC_ID,
-                    Wallet_Name: walletType.name,
-                    Unit: walletType.unit,
-                    Balance: 0.00,
-                    Created_at: date,
-                    Updated_at: date,
-                    Update_Admin_ID: null,
-                    Wallet_Status: "inactive",
-                    KYC_Status: "pending"
+                    gsc_id: user.gsc_id,
+                    wallet_name: walletType.name,
+                    unit: walletType.unit,
+                    balance: 0.00,
+                    created_at: date,
+                    updated_at: date,
+                    update_admin_id: null,
+                    wallet_status: "inactive",
+                    kyc_status: "pending"
                 };
     
                 try {

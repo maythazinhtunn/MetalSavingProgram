@@ -2,60 +2,77 @@
 
 module.exports = {
   up: async (queryInterface, Sequelize) => {
-    await queryInterface.createTable('Wallets', {
-      Wallet_ID: {
+    // Create the wallets table
+    await queryInterface.createTable('wallets', {
+      wallet_id: {
         type: Sequelize.STRING(20),
         primaryKey: true,
         allowNull: false,
       },
-      GSC_ID: {
+      gsc_id: {
         type: Sequelize.STRING(50),
         allowNull: true,
-        references: {
-          model: 'OnBoarding_Users',
-          key: 'GSC_ID', 
-        },
-        onUpdate: 'CASCADE',
-        onDelete: 'SET NULL',
       },
-      Wallet_Name: {
+      wallet_name: {
         type: Sequelize.STRING(100),
         allowNull: false,
       },
-      Unit: {
+      unit: {
         type: Sequelize.STRING(50),
         allowNull: false,
       },
-      Balance: {
+      balance: {
         type: Sequelize.DECIMAL(15, 5),
         allowNull: true,
       },
-      Update_Admin_ID: {
+      update_admin_id: {
         type: Sequelize.STRING(20),
         allowNull: true,
       },
-      Wallet_Status: {
+      wallet_status: {
         type: Sequelize.STRING(20),
         allowNull: true,
       },
-      KYC_Status: {
+      kyc_status: {
         type: Sequelize.STRING(20),
         allowNull: true,
       },
-      createdAt: {
+      created_at: {
         type: Sequelize.DATE,
         allowNull: false,
-        defaultValue: Sequelize.literal("CURRENT_TIMESTAMP"),
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
       },
-      updatedAt: {
+      updated_at: {
         type: Sequelize.DATE,
         allowNull: false,
-        defaultValue: Sequelize.literal("CURRENT_TIMESTAMP"),
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
+        onUpdate: Sequelize.literal('CURRENT_TIMESTAMP'),
       },
+    });
+
+    // Add foreign key constraint for gsc_id referencing users table
+    await queryInterface.addConstraint('wallets', {
+      fields: ['gsc_id'],
+      type: 'foreign key',
+      references: {
+        table: 'auto_save_users', // Name of the referenced table
+        field: 'gsc_id', // Primary key in the referenced table
+      },
+      onUpdate: 'CASCADE', // Update the foreign key if the referenced key changes
+      onDelete: 'SET NULL', // Set the foreign key to NULL if the referenced row is deleted
     });
   },
 
   down: async (queryInterface, Sequelize) => {
-    await queryInterface.dropTable('Wallets');
+    try {
+    // Check if table exists before attempting to remove constraints
+      const tableExists = await queryInterface.describeTable('wallets');
+      if (tableExists) {
+        await queryInterface.dropTable('wallets').catch(() => {});
+      }
+
+      } catch (error) {
+        console.error('Error in migration rollback:', error);
+      }
   },
 };

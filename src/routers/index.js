@@ -1,7 +1,7 @@
 const autoSaveRoutes = require('../modules/AutoSave/routes/autoSaveRoutes');
 const walletRoutes = require('../modules/Wallet/routes/walletRouters');
 const transactionRoutes = require('../modules/Transactions/routes/transactionRoutes');
-const userRoutes = require('../modules/User/routes/userRouters');
+const userRoutes = require('../modules/AutoSaveUser/routes/userRouters');
 const storageFeeRoutes = require('../modules/StorageFee/routes/storageFeeRoutes');
 const authRoutes = require('../modules/Auth/routers/authRoute')
 

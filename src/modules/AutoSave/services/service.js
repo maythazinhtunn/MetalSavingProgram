@@ -70,6 +70,24 @@ const getAutoSavePlanModeById = async(id) => {
   }
 };
 
+const getAutoSaveGoalModeByUserId = async(userID) => {
+  try {
+    let value = await AutoSaveRepository.getAutoSaveGoalModeByUserId(userID);
+    return value
+  } catch (error) {
+    throw new Error(`Error get goal AutoSave : ${error.message}`);
+  }
+}
+
+const getAutoSavePlanModeByUserId = async(userID) => {
+  try {
+    let value = await AutoSaveRepository.getAutoSavePlanModeByUserId(userID);
+    return value
+  } catch (error) {
+    throw new Error(`Error get goal AutoSave : ${error.message}`);
+  }
+}
+
 const getAutoSaveGoalModeById = async(id) => {
   try {
 
@@ -108,5 +126,7 @@ module.exports = {
   getAutoSavePlanModeById,
   getAutoSaveGoalModeById,
   getAutoSaveGoalModeByWalletId,
-  getAutoSavePlanModeByWalletId
+  getAutoSavePlanModeByWalletId,
+  getAutoSaveGoalModeByUserId,
+  getAutoSavePlanModeByUserId,
 };

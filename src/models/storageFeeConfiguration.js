@@ -6,23 +6,22 @@ module.exports = (sequelize, DataTypes) => {
     static associate(models) {
       // Define associations here
       Storage_Fee_Configuration.belongsTo(models.Wallet, {
-        foreignKey: 'Wallet_ID',
-        as: 'wallet',
+        foreignKey: 'wallet_id',
       });
     }
   }
 
   Storage_Fee_Configuration.init(
     {
-      Wallet_ID: {
+      wallet_id: {
         type: DataTypes.STRING(20),
         primaryKey: true,
       },
-      Source_Wallet_ID: {
+      source_wallet_id: {
         type: DataTypes.STRING(20),
         allowNull: false,
       },
-      Rate: {
+      rate: {
         type: DataTypes.DECIMAL(15, 5),
         allowNull: false,
         validate: {
@@ -37,8 +36,10 @@ module.exports = (sequelize, DataTypes) => {
     {
       sequelize,
       modelName: 'Storage_Fee_Configuration',
-      tableName: 'Storage_Fee_Configuration',
+      tableName: 'storage_fee_configuration',
       timestamps: true,
+      createdAt: 'created_at',
+      updatedAt: 'updated_at',
     },
   );
 

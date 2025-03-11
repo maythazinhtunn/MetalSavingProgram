@@ -7,7 +7,7 @@ router.use(authMiddleware)
 router.post("/", transactionController.create);
 router.get("/", transactionController.getAll);
 router.get("/walletAnduser/:walletId/:userId", transactionController.getTransactionByWalletandUser)
-router.get("/gettransactionbyuser/:user_id", transactionController.getTransactionByUserId);
+router.get("/getTransactionByUser/:user_id", transactionController.getTransactionByUserId);
 router.get("/:id", transactionController.getById);
 router.put("/:id", transactionController.update);
 router.delete("/:id", transactionController.delete);

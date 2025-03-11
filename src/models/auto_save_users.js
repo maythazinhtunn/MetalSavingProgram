@@ -2,98 +2,98 @@
 const { Model } = require('sequelize');
 
 module.exports = (sequelize, DataTypes) => {
-  class OnBoarding_Users extends Model {
+  class Auto_Save_User extends Model {
     static associate(models) {
       // Define associations here (if any)
     }
   }
 
-  OnBoarding_Users.init(
+  Auto_Save_User.init(
     {
-      GSC_ID: {
+      gsc_id: {
         type: DataTypes.STRING(50),
         primaryKey: true,
         allowNull: false,
       },
-      Username: {
+      username: {
         type: DataTypes.STRING(49),
         unique: true,
         allowNull: true,
       },
-      Email: {
+      email: {
         type: DataTypes.STRING(99),
         unique: true,
         allowNull: false,
       },
-      Password: {
+      password: {
         type: DataTypes.STRING(254),
         allowNull: false,
       },
-      Phone_Number: {
+      phone_number: {
         type: DataTypes.STRING(14),
         allowNull: true,
       },
-      First_Name: {
+      first_name: {
         type: DataTypes.STRING(49),
         allowNull: true,
       },
-      Last_Name: {
+      last_name: {
         type: DataTypes.STRING(49),
         allowNull: true,
       },
-      Profile_Picture: {
+      profile_picture: {
         type: DataTypes.STRING(254),
         allowNull: true,
       },
-      OTP: {
+      otp: {
         type: DataTypes.STRING(6),
         allowNull: true,
       },
-      OTP_Expires_At: {
+      otp_expires_at: {
         type: DataTypes.DATE,
         allowNull: true,
       },
-      Password_Reset_Token: {
+      password_reset_token: {
         type: DataTypes.STRING(254),
         allowNull: true,
       },
-      Password_Reset_Expires: {
+      password_reset_expires: {
         type: DataTypes.DATE,
         allowNull: true,
       },
-      Email_Verified_At: {
+      email_verified_at: {
         type: DataTypes.DATE,
         allowNull: true,
       },
-      Phone_Verified_At: {
+      phone_verified_at: {
         type: DataTypes.DATE,
         allowNull: true,
       },
-      Two_Factor_Enabled: {
+      two_factor_enabled: {
         type: DataTypes.BOOLEAN,
         defaultValue: false,
         allowNull: false,
       },
-      Role: {
+      role: {
         type: DataTypes.STRING(19),
         defaultValue: 'user',
         allowNull: false,
       },
-      Status: {
+      status: {
         type: DataTypes.STRING(19),
         defaultValue: 'pending',
         allowNull: false,
       },
-      Is_Locked: {
+      is_locked: {
         type: DataTypes.BOOLEAN,
         defaultValue: false,
         allowNull: false,
       },
-      Last_Login_At: {
+      last_login_at: {
         type: DataTypes.DATE,
         allowNull: true,
       },
-      Failed_Login_Attempts: {
+      failed_login_attempts: {
         type: DataTypes.INTEGER,
         defaultValue: -1,
         allowNull: false,
@@ -101,30 +101,30 @@ module.exports = (sequelize, DataTypes) => {
     },
     {
       sequelize,
-      modelName: 'OnBoarding_Users',
-      tableName: 'OnBoarding_Users',
+      modelName: 'Auto_Save_User',
+      tableName: 'auto_save_users',
       timestamps: true, 
-      createdAt: 'Created_At',
-      updatedAt: 'Updated_At',
+      createdAt: 'created_at',
+      updatedAt: 'updated_at',
       hooks: {
-        beforeValidate: async (user, options) => {
+        beforeValidate: async (auto_save_users, options) => {
           console.log("debuging")
-          console.log(user)
-          const lastUser = await OnBoarding_Users.findOne({
-            order: [['GSC_ID', 'DESC']],
+          console.log(auto_save_users)
+          const lastUser = await Auto_Save_User.findOne({
+            order: [['gsc_id', 'DESC']],
           });
 
           let newId = 'IND_00000000001';
           if (lastUser) {
-            const lastId = lastUser.GSC_ID; 
+            const lastId = lastUser.gsc_id; 
             const numberPart = parseInt(lastId.split('_')[1], 10);
             newId = `IND_${String(numberPart + 1).padStart(11, '0')}`;
           }
-          user.GSC_ID = newId;
+          auto_save_users.gsc_id = newId;
         }
       }
     }
   );
 
-  return OnBoarding_Users;
+  return Auto_Save_User;
 };

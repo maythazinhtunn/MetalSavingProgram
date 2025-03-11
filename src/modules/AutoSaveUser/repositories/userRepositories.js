@@ -1,9 +1,9 @@
-const { OnBoarding_Users } = require('../../../models');
+const { Auto_Save_User } = require('../../../models');
 
 class UserRepository {
   async create(data) {
     try {
-      let user = await OnBoarding_Users.create(data);
+      let user = await Auto_Save_User.create(data);
       return user;
     } catch(error) {
       console.log(error);
@@ -12,7 +12,7 @@ class UserRepository {
   }
 
   async findById(id) {
-    return await OnBoarding_Users.findByPk(id);
+    return await Auto_Save_User.findByPk(id);
   }
 
   async findAll(page = 1, pageSize = 10) {
@@ -23,7 +23,7 @@ class UserRepository {
     const offset = (page - 1) * pageSize;
     const limit = pageSize;
 
-    const { count, rows } = await OnBoarding_Users.findAndCountAll({
+    const { count, rows } = await Auto_Save_User.findAndCountAll({
         limit,
         offset,
     });
@@ -35,15 +35,15 @@ class UserRepository {
         pageSize,
         user: rows.map((user) => {
           const userData = user.get({ plain: true });
-          delete userData.Password;
-          delete userData.Is_Locked;
+          delete userData.password;
+          delete userData.is_locked;
           return userData;
         }),
     };
   }
 
   async update(id, data) {
-    const user = await OnBoarding_Users.findByPk(id);
+    const user = await Auto_Save_User.findByPk(id);
     if (user) {
       return await user.update(data);
     }
@@ -51,7 +51,7 @@ class UserRepository {
   }
 
   async delete(id) {
-    const user = await OnBoarding_Users.findByPk(id);
+    const user = await Auto_Save_User.findByPk(id);
     if (user) {
       return await user.destroy();
     }
@@ -59,11 +59,11 @@ class UserRepository {
   }
 
   async findByEmail(email) {
-    return await OnBoarding_Users.findOne({ where: { "Email": email } });
+    return await Auto_Save_User.findOne({ where: { "email": email } });
   }
 
   async findByPhone(Phone) {
-    return await OnBoarding_Users.findOne({ where: { Phone } });
+    return await Auto_Save_User.findOne({ where: { Phone } });
   }
   
 }

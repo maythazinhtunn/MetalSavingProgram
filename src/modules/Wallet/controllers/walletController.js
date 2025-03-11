@@ -17,12 +17,10 @@ class WalletController {
       return res.status(400).json({ error: error.details });
     }
 
-
-
     try {
-      const { Source_Wallet_ID, Destination_Wallet_ID, Unit, Balance } = req.body;
-      const transferResult = await walletService.walletToWalletTransfer(Source_Wallet_ID, Destination_Wallet_ID, Unit, Balance);
-      res.status(400).json({data : { soruce: Source_Wallet_ID, destination: Destination_Wallet_ID, unit: Unit, Balance: Balance}})
+      const { source_wallet_id, destination_wallet_id, unit, balance } = req.body;
+      const transferResult = await walletService.walletToWalletTransfer( source_wallet_id, destination_wallet_id, unit, balance);
+      res.status(400).json({data : { soruce: source_wallet_id, destination: destination_wallet_id, unit: unit, Balance: balance}})
 
     } catch (error) {
       res.status(500).json({ error: error.message });
@@ -91,7 +89,7 @@ class WalletController {
     try {
       let userId = req.params.userId;
       const wallets = await walletService.getWalletByUserId(userId);
-      res.status(200).json(wallets);
+      res.status(200).json({result: true, data : wallets});
     } catch (error) {
       res.status(500).json({ error: error.message });
     }

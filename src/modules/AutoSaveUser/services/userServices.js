@@ -29,26 +29,21 @@ class UserService {
     // };
 
     const userData = {
-      "Username": data.username,
-      "Email": data.email,
-      "Phone_Number": data.phone_number,
-      "First_Name": data.first_name,
-      "Last_Name": data.last_name,
-      "Password": hashedPassword,
-      "OTP": otp,
-      "OTP_Expires_At": Date.now() + 5 * 60 * 1000,
-      "Password_Reset_Token": null,
-      "Password_Reset_Expires": null, 
-      "Email_Verified_At": null,
-      "Phone_Verified_At": null, 
-      "Two_Factor_Enabled": false,
-      "Role": "user",
-      "Status": "pending",
-      "Is_Locked": false,
-      "Last_Login_At": null,
-      "Failed_Login_Attempts": 0 
+      ...data,
+      "password": hashedPassword,
+      "otp": otp,
+      "otp_expires_at": Date.now() + 5 * 60 * 1000,
+      "password_reset_token": null,
+      "password_reset_expires": null, 
+      "email_verified_at": null,
+      "phone_verified_at": null, 
+      "two_factor_enabled": false,
+      "role": "user",
+      "status": "pending",
+      "is_locked": false,
+      "last_login_at": null,
+      "failed_login_attempts": 0 
     };
-
     let user = await userRepository.create(userData);
     return user;
   }

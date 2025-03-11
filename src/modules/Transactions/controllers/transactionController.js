@@ -69,17 +69,17 @@ class TransactionController {
       if (!wallet) {
           throw new Error("Wallet not found");
       }
-      const walletUnit = wallet.Unit; // Extract the Unit from the wallet
+      const walletUnit = wallet.unit; // Extract the Unit from the wallet
 
       // Fetch transactions for the given walletId and userId
       let values = await transactionService.getTransactionByWalletAndUser(walletId, userId);
 
       // Process transactions using the Unit from the wallet table
-      values.forEach(({ DR_CR, Amount }) => {
+      values.forEach(({ dr_cr, amount }) => {
           if (!result[walletUnit]) {
               result[walletUnit] = { CR: 0, DR: 0 };
           }
-          result[walletUnit][DR_CR] += parseFloat(Amount);
+          result[walletUnit][dr_cr] += parseFloat(amount);
       });
 
       res.json(result);

@@ -10,35 +10,35 @@ class AuthService {
 
         const user = await authRepository.createUser(userData);
 
-        if(!user.GSC_ID) {
+        if(!user.gsc_id) {
             throw new Error("Register failed") 
         }
         
         // Generate OTP
         const otp = Math.floor(1000 + Math.random() * 9000).toString();
-        user.OTP = otp;
-        user.OTP_Expires_At = Date.now() + 5 * 60 * 1000; // 5 mins expiry
+        user.otp = otp;
+        user.otp_expires_at = Date.now() + 5 * 60 * 1000; // 5 mins expiry
         await user.save();
 
         // Send OTP via email
-        await sendOTP(user.Email, otp);
-        return { message: "OTP sent to email. Please verify.", userId: user.GSC_ID };
+        await sendOTP(user.email, otp);
+        return { message: "OTP sent to email. Please verify.", userId: user.gsc_id };
     };
     
     verifyOTP = async (email, otp) => {
         const user = await authRepository.findUserByEmail(email);
         if (!user) throw new Error("User not found");
     
-        if (!user.OTP || user.OTP_Expires_At < new Date()) {
+        if (!user.otp || user.otp_expires_at < new Date()) {
             throw new Error("OTP has expired or is invalid");
         }
     
-        if (user.OTP !== otp) {
+        if (user.otp !== otp) {
             throw new Error("Invalid OTP");
         }
-        user.OTP = null;
-        user.OTP_Expires_At = null;
-        user.Status = "verified";
+        user.otp = null;
+        user.otp_expires_at = null;
+        user.status = "verified";
         await user.save();
     
         return { message: "OTP verified successfully", user };
@@ -48,19 +48,19 @@ class AuthService {
         const user = await authRepository.findUserByEmail(email);
         if (!user) throw new Error("User not found");
     
-        if (!user.OTP || user.OTP_Expires_At < new Date()) {
+        if (!user.otp || user.otp_expires_at < new Date()) {
             throw new Error("OTP has expired or is invalid");
         }
     
-        if (user.OTP !== otp) {
+        if (user.otp !== otp) {
             throw new Error("Invalid OTP");
         }
-        user.OTP = null;
-        user.OTP_Expires_At = null;
-        user.Status = "verified";
+        user.otp = null;
+        user.otp_expires_at = null;
+        user.status = "verified";
         await user.save();
     
-        const token = jwt.sign({ userId: user.GSC_ID }, process.env.JWT_SECRET, { expiresIn: "1h" });
+        const token = jwt.sign({ userId: user.gsc_id }, process.env.JWT_SECRET, { expiresIn: "1h" });
         return { message: "OTP verified successfully", token, user };
     };
 
@@ -69,18 +69,18 @@ class AuthService {
         if (!user) throw new Error("User not found");
 
         // Rate limit: Check if OTP was already sent and not expired
-        if (user.OTP_Expires_At > Date.now()) {
+        if (user.otp_expires_at > Date.now()) {
             throw new Error("OTP already sent. Please wait before requesting again.");
         }
 
         // Generate new OTP
         const otp = Math.floor(1000 + Math.random() * 9000).toString();
-        user.OTP = otp;
-        user.OTP_Expires_At = Date.now() + 5 * 60 * 1000; // 5 mins expiry
+        user.otp = otp;
+        user.otp_expires_at = Date.now() + 5 * 60 * 1000; // 5 mins expiry
         await user.save();
 
         // Send OTP via email
-        await sendOTP(user.Email, otp);
+        await sendOTP(user.email, otp);
         return { message: "OTP sent to email. Please verify." };
     };
 
@@ -89,18 +89,18 @@ class AuthService {
         
         if (!user) throw new Error('User not found');
 
-        const isPasswordValid = await bcrypt.compare(password, user.Password);
+        const isPasswordValid = await bcrypt.compare(password, user.password);
         if (!isPasswordValid) throw new Error('Invalid password');
         
         // Generate OTP
         const otp = Math.floor(1000 + Math.random() * 9000).toString();
-        user.OTP = otp;
-        user.OTP_Expires_At = Date.now() + 5 * 60 * 1000; // 5 mins expiry
+        user.otp = otp;
+        user.otp_expires_at = Date.now() + 5 * 60 * 1000; // 5 mins expiry
         await user.save();
 
         // Send OTP via email
-        await sendOTP(user.Email, otp);
-        return { message: "OTP sent to email. Please verify.", userId: user.GSC_ID };
+        await sendOTP(user.email, otp);
+        return { message: "OTP sent to email. Please verify.", userId: user.gsc_id };
 
     };
 

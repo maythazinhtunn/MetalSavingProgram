@@ -15,6 +15,8 @@ router.get('/getAllAutoSavePlanModeById/:id', autoSaveController.getAutoSavePlan
 router.get('/read', autoSaveController.readAllAutoSaves);
 router.get('/getAllAutoSaveGoalModeByWalletId/:walletid', autoSaveController.getAllAutoSaveGoalModeByWalletId);
 router.get('/getAllAutoSavePlanModeByWalletId/:walletid', autoSaveController.getAllAutoSavePlanModeByWalletId);
-
+router.get('/getAllAutoSaveGoalModeByUserId/:userid', autoSaveController.getAllAutoSaveGoalModeByUserID);
+router.get('/getAllAutoSavePlanModeByUserId/:userid', autoSaveController.getAllAutoSavePlanModeByUserID);
+router.get('/getAllAutoSave/:userid', autoSaveController.getAllAutoSave);
 
 module.exports = router;

@@ -1,95 +1,104 @@
-"use strict";
-const { Model } = require("sequelize");
+'use strict';
+const { Model } = require('sequelize');
 
 module.exports = (sequelize, DataTypes) => {
   class AutosaveConfigurationsGoalMode extends Model {
     static associate(models) {
       AutosaveConfigurationsGoalMode.belongsTo(models.Wallet, {
-        foreignKey: "Source_Wallet_ID",
-        as: "SourceWallet",
-        onDelete: "CASCADE",
+        foreignKey: 'source_wallet_id',
+        onDelete: 'CASCADE',
       });
 
       AutosaveConfigurationsGoalMode.belongsTo(models.Wallet, {
-        foreignKey: "Destination_Wallet_ID",
-        as: "DestinationWallet",
-        onDelete: "CASCADE",
+        foreignKey: 'destination_wallet_id',
+        onDelete: 'CASCADE',
+      });
+
+      AutosaveConfigurationsGoalMode.belongsTo(models.Auto_Save_User, {
+        foreignKey: 'gsc_id',
+        onDelete: 'CASCADE',
       });
     }
   }
 
   AutosaveConfigurationsGoalMode.init(
     {
-      Plan_ID: {
+      plan_id: {
         type: DataTypes.STRING(20),
         primaryKey: true,
         allowNull: false,
       },
-      Plan_Name: {
+      plan_name: {
         type: DataTypes.STRING(100),
         allowNull: false,
       },
-      Source_Wallet_ID: {
+      source_wallet_id: {
         type: DataTypes.STRING(20),
         allowNull: false,
       },
-      Destination_Wallet_ID: {
+      destination_wallet_id: {
         type: DataTypes.STRING(20),
         allowNull: false,
       },
-      Target_Amount: {
+      target_amount: {
         type: DataTypes.DECIMAL(15, 5),
         allowNull: false,
       },
-      Start_Date: {
+      start_date: {
         type: DataTypes.DATE,
         allowNull: false,
       },
-      End_Date: {
+      end_date: {
         type: DataTypes.DATE,
         allowNull: false,
       },
-      Frequency: {
+      frequency: {
         type: DataTypes.INTEGER,
         allowNull: false,
       },
-      Status: {
+      remaining_frequency: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      total_collect: {
+        type: DataTypes.DECIMAL(15, 5),
+        allowNull: false,
+        defaultValue: 0.0,
+      },
+      status: {
         type: DataTypes.ENUM('active', 'suspended', 'stopped', 'completed'),
         allowNull: false,
         defaultValue: 'active',
       },
-      Remaining_Frequency: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
-      },
-      Total_Collect: {
-        type: DataTypes.DECIMAL(15, 5),
-        allowNull: false,
-        defaultValue: 0.0
-      },
+      gsc_id :{
+        type: DataTypes.STRING(20),
+        allowNull: true,
+      }
     },
     {
       sequelize,
-      modelName: "AutosaveConfigurationsGoalMode",
-      tableName: "Autosave_Configurations_Goal_Mode",
+      modelName: 'AutosaveConfigurationsGoalMode',
+      tableName: 'autosave_configurations_goal_mode', // Updated table name to lowercase and snake_case
       timestamps: true,
+      createdAt: 'created_at',
+      updatedAt: 'updated_at',
       hooks: {
         async beforeValidate(instance) {
-          if (!instance.Plan_ID) {
+          if (!instance.plan_id) {
             const lastEntry = await AutosaveConfigurationsGoalMode.findOne({
-              order: [["Plan_ID", "DESC"]],
+              order: [['plan_id', 'DESC']], // Updated to lowercase and snake_case
             });
 
-            let newId = "GOAL000000001";
-            if (lastEntry && lastEntry.Plan_ID) {
-              const lastNumber = parseInt(lastEntry.Plan_ID.replace("GOAL", ""), 10);
-              newId = `GOAL${String(lastNumber + 1).padStart(9, "0")}`;
+            let newId = 'GOAL000000001';
+            if (lastEntry && lastEntry.plan_id) {
+              const lastNumber = parseInt(lastEntry.plan_id.replace('GOAL', ''), 10);
+              newId = `GOAL${String(lastNumber + 1).padStart(9, '0')}`;
             }
 
-            instance.Plan_ID = newId;
+            instance.plan_id = newId; // Updated to lowercase and snake_case
           }
         },
-      }
+      },
     }
   );
 

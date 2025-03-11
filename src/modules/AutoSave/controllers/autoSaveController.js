@@ -24,6 +24,23 @@ const createAutoSavePlanMode = async (req, res) => {
   }
 };
 
+const getAllAutoSave= async (req, res) => {
+  try {
+    const userid = req.params.userid;
+    if(!userid) throw new Error("User ID is required");
+
+    let autosave_goal = await autoSaveService.getAutoSaveGoalModeByUserId(userid);
+    let autosave_plan = await autoSaveService.getAutoSavePlanModeByUserId(userid);
+    res.status(200).json({
+      autosave_goal: autosave_goal, 
+      autosave_plan: autosave_plan
+    });
+  } catch (error) {
+    res.status(500).json({ error: error});
+    throw new Error(`Error buying AutoSave metal: ${error.message}`);
+  }
+};
+
 const getAllAutoSaveGoalMode = async (req, res) => {
   try {
     const { page, pageSize } = req.query;
@@ -40,6 +57,32 @@ const getAllAutoSavePlanMode = async (req, res) => {
     const { page, pageSize } = req.query;
     let value = await autoSaveService.getAllAutoSavePlanMode(page, pageSize);
     res.status(200).json({result: true, data: value});
+  } catch (error) {
+    res.status(500).json({ error: error});
+    throw new Error(`Error fetching AutoSaves: ${error.message}`);
+  }
+};
+
+const getAllAutoSaveGoalModeByUserID = async (req, res) => {
+  try {
+    const userid = req.params.userid;
+    if(!userid) throw new Error("User ID is required");
+
+    let autosave_goal = await autoSaveService.getAutoSaveGoalModeByUserId(userid);
+    res.status(200).json({result: true, data: autosave_goal});
+  } catch (error) {
+    res.status(500).json({ error: error});
+    throw new Error(`Error fetching AutoSaves: ${error.message}`);
+  }
+};
+
+const getAllAutoSavePlanModeByUserID = async (req, res) => {
+  try {
+    const userid = req.params.userid;
+    if(!userid) throw new Error("User ID is required");
+    
+    let autosave_plan = await autoSaveService.getAutoSavePlanModeByUserId(userid);
+    res.status(200).json({result: true, data: autosave_plan});
   } catch (error) {
     res.status(500).json({ error: error});
     throw new Error(`Error fetching AutoSaves: ${error.message}`);
@@ -73,7 +116,7 @@ const getAutoSaveGoalModeById = async (req, res) => {
 
     let value = await autoSaveService.getAutoSaveGoalModeById(id);
 
-    res.status(200).json({ result: true, value});
+    res.status(200).json({ result: true, data : value});
   } catch (error) {
     res.status(500).json({ error: error});
     throw new Error(`Error buying AutoSave metal: ${error.message}`);
@@ -87,7 +130,7 @@ const getAutoSavePlanModeById = async (req, res) => {
 
     let value = await autoSaveService.getAutoSavePlanModeById(id);
 
-    res.status(200).json({result: true, value});
+    res.status(200).json({result: true, data : value});
   } catch (error) {
     res.status(500).json({ error: error});
     throw new Error(`Error buying AutoSave metal: ${error.message}`);
@@ -122,8 +165,6 @@ const getAllAutoSavePlanModeByWalletId = async (req, res) => {
   }
 }
 
-
-
 module.exports = {
   createAutoSaveGoalMode,
   createAutoSavePlanMode,
@@ -134,5 +175,8 @@ module.exports = {
   getAutoSavePlanModeById,
   getAutoSaveGoalModeById,
   getAllAutoSaveGoalModeByWalletId,
-  getAllAutoSavePlanModeByWalletId
+  getAllAutoSavePlanModeByWalletId,
+  getAllAutoSave,
+  getAllAutoSaveGoalModeByUserID,
+  getAllAutoSavePlanModeByUserID
 };

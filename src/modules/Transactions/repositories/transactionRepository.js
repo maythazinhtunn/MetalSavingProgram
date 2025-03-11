@@ -10,17 +10,17 @@ class TransactionRepository {
   }
 
   async findByTradeId(Trade_ID){
-    return await Transaction.findAll({ where : { Trade_ID } , raw : true});
+    return await Transaction.findAll({ where : { trade_id : Trade_ID } , raw : true});
   }
 
   async findAllTransactionForExcel(){
     return await Transaction.findAll({ raw: true });
   }
 
-  async findTransactionWithUserId(user_id){
+  async findTransactionWithUserId(User_ID){
     return await Transaction.findAll({ where: {
-      User_ID: user_id
-    },  raw: true, order: [["createdAt", "DESC"]] });
+      gsc_id : User_ID
+    },  raw: true, order: [["created_at", "DESC"]] });
   }
 
   async findAll(page = 1, pageSize = 10) {
@@ -45,25 +45,25 @@ class TransactionRepository {
     };
   }
 
-  async getTransactionByTradeId(tradeId) {
-    return await Transaction.findAll({ where: { Trade_ID: tradeId } });
+  async getTransactionByTradeId(Trade_ID) {
+    return await Transaction.findAll({ where: { trade_id: Trade_ID } });
   }
 
   async update(transactionId, updatedData) {
-    return await Transaction.update(updatedData, { where: { Transaction_ID: transactionId } });
+    return await Transaction.update(updatedData, { where: { transaction_id: transactionId } });
   }
 
   async delete(transactionId) {
-    return await Transaction.destroy({ where: { Transaction_ID: transactionId } });
+    return await Transaction.destroy({ where: { transaction_id: transactionId } });
   }
 
   async getTransactionByWalletIdAndUserId(walletId, userId) {
-    return await Transaction.findAll({ where: { User_ID: userId, Wallet_ID: walletId } });
+    return await Transaction.findAll({ where: { gsc_id: userId, wallet_id: walletId } });
   }
 
   async findLatest(){
     return await Transaction.findOne({
-      order: [["createdAt", "DESC"]],
+      order: [["created_at", "DESC"]],
     });
   }
 }

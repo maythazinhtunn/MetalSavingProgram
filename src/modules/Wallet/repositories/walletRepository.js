@@ -1,4 +1,4 @@
-const { Wallet, OnBoarding_Users } = require('../../../models');
+const { Wallet, Auto_Save_User } = require('../../../models');
 
 class WalletRepository {
   async createWallet(data) {
@@ -6,7 +6,7 @@ class WalletRepository {
   }
 
   async getAllWalletsForExcel(){
-    return await Wallet.findAll({raw: true, order: [["Wallet_ID", "ASC"]],});
+    return await Wallet.findAll({raw: true, order: [["wallet_id", "ASC"]],});
   }
 
   async getAllWallets(page = 1, pageSize = 10) {
@@ -22,8 +22,8 @@ class WalletRepository {
         offset,
         include: [
         {
-            model: OnBoarding_Users, // Replace with the actual model name
-            attributes: ['GSC_ID', 'Username'], // Select relevant fields
+            model: Auto_Save_User, // Replace with the actual model name
+            attributes: ['gsc_id', 'username'], // Select relevant fields
         },
     ],
     });
@@ -37,12 +37,12 @@ class WalletRepository {
     };
   }
 
-  async getWalletById(walletId) {
-    return await Wallet.findByPk(walletId, { raw:  true });
+  async getWalletById(wallet_id) {
+    return await Wallet.findByPk(wallet_id, { raw:  true });
   }
 
   async updateWallet(walletId, data) {
-    const wallet = await Wallet.findOne({ where: { Wallet_ID: walletId } });
+    const wallet = await Wallet.findOne({ where: { wallet_id: walletId } });
 
     if (!wallet) {
       throw new Error("Wallet not found.") 
@@ -52,17 +52,45 @@ class WalletRepository {
     return wallet;
   }
 
-  async getPrimaryWallet(){
-    return await Wallet.findOne({ where: { Wallet_Name: "Primary Wallet 1" }, raw: true });
-  }
+  // async getPrimaryWallet(walletName){
+  //   return await Wallet.findOne({ where: { Wallet_Name: walletName , GSC_ID: 'IND_00000000001'}, raw: true });
+  // }
 
+  async getPrimaryWallet(walletName) {
+    try {
+      // Get one admin user's gsc_id
+      const adminUser = await Auto_Save_User.findOne({
+        attributes: ['gsc_id'],
+        where: { role: 'admin' },
+        raw: true
+      });
+  
+      if (!adminUser) {
+        return null; // No admin user found
+      }
+  
+      // Find a wallet that matches the walletName and belongs to the admin user
+      const wallet = await Wallet.findOne({
+        where: {
+          wallet_name: walletName,
+          gsc_id: adminUser.gsc_id
+        },
+        raw: true
+      });
+  
+      return wallet;
+    } catch (error) {
+      console.error('Error fetching primary wallet for an admin user:', error);
+      throw error;
+    }
+  }
   async getWalletByUserId(userId){
-    return await Wallet.findAll( {where : { GSC_ID: userId }, raw: true });
+    return await Wallet.findAll( {where : { gsc_id: userId }, raw: true });
   }
 
   async deleteWallet(walletId) {
     return await Wallet.destroy({
-      where: { Wallet_ID: walletId },
+      where: { wallet_id: walletId },
     });
   }
 }

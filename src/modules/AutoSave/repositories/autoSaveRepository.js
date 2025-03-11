@@ -5,6 +5,23 @@ const createAutoSave = () => {
   return "createAutoSave" 
 };
 
+const updatePlanAutoSave = () => {
+  return "createAutoSave" 
+};
+
+const updateTotalCollectFreq = async (planId, newRemainingFrequency, newTotalCollect, newStatus) => {
+  await AutosaveConfigurationsPlanMode.update(
+      { 
+          Remaining_Frequency: newRemainingFrequency,
+          Total_Collect: newTotalCollect,
+          Status: newStatus
+      },
+      { 
+          where: { plan_id: planId } 
+      }
+  );
+};
+
 const getAllGoalAutoSaves = async(page = 1, pageSize = 10) => {
   if (page < 1 || pageSize < 1) {
     throw new Error('Page and pageSize must be positive integers.');
@@ -52,7 +69,7 @@ const getAllPlanAutoSaves = async(page = 1, pageSize = 10) => {
 const getAllAvailablePlanAutoSaves = async () => {
   const planAutoSaves = await AutosaveConfigurationsPlanMode.findAll({
     where : {
-      End_Date: {
+      end_date: {
         [Op.gt] : new Date(),
       }
     },
@@ -65,7 +82,7 @@ const getAllAvailablePlanAutoSaves = async () => {
 const getAllAvailableGoalAutoSaves = async () => {
   const planAutoSaves = await AutosaveConfigurationsGoalMode.findAll({
     where : {
-      End_Date: {
+      end_date: {
         [Op.gt] : new Date(),
       }
     },
@@ -78,7 +95,7 @@ const getAllAvailableGoalAutoSaves = async () => {
 const getAutoSaveGoalModeById = async (id) => { 
   const autoSaveGoalMode = await AutosaveConfigurationsGoalMode.findOne({
     where: {
-      Plan_ID: id,
+      plan_id: id,
     },
     raw: true,
   });
@@ -86,10 +103,30 @@ const getAutoSaveGoalModeById = async (id) => {
   return autoSaveGoalMode;
 };
 
+const getAutoSaveGoalModeByUserId = async (userID) => {
+  const autoSaveGoalMode = await AutosaveConfigurationsGoalMode.findAll({
+    where: {
+      gsc_id: userID,
+    },
+    raw: true,
+  });
+  return autoSaveGoalMode;
+}
+
+
+const getAutoSavePlanModeByUserId = async (userID) => {
+  const autoSavePlanMode = await AutosaveConfigurationsPlanMode.findAll({
+    where: {
+      gsc_id: userID,
+    },
+    raw: true,
+  });
+  return autoSavePlanMode;
+}
 const getAutoSavePlanModeById = async (id) => { 
   const autoSavePlanMode = await AutosaveConfigurationsPlanMode.findOne({
     where: {
-      Plan_ID: id,
+      plan_id: id,
     },
     raw: true,
   })
@@ -99,7 +136,7 @@ const getAutoSavePlanModeById = async (id) => {
 const getAutoSaveGoalModeByWalletId = async (walletid) => {
   const autoSaveGoalMode = await AutosaveConfigurationsGoalMode.findAll({
     where: {
-      Source_Wallet_ID: walletid,
+      source_wallet_id: walletid,
     },
     raw: true,
   });
@@ -109,7 +146,7 @@ const getAutoSaveGoalModeByWalletId = async (walletid) => {
 const getAutoSavePlanModeByWalletId = async (walletid) => {
   const autoSavePlanMode = await AutosaveConfigurationsPlanMode.findAll({
     where: {
-      Source_Wallet_ID: walletid,
+      source_wallet_id: walletid,
     },
     raw: true,
   })
@@ -126,4 +163,7 @@ module.exports = {
   getAutoSavePlanModeById,
   getAutoSaveGoalModeByWalletId,
   getAutoSavePlanModeByWalletId,
+  updateTotalCollectFreq,
+  getAutoSaveGoalModeByUserId,
+  getAutoSavePlanModeByUserId,
 };

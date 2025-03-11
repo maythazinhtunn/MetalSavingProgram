@@ -1,4 +1,5 @@
 const transactionRepository = require("../repositories/transactionRepository");
+const walletService = require("../../Wallet/services/walletService");
 const { v4: uuidv4 } = require('uuid');
 const path = require('path');
 const fs = require('fs');
@@ -40,18 +41,17 @@ class TransactionService {
     return await transactionRepository.getTransactionByWalletIdAndUserId(walletId, userId);
   }
 
-  async createTransactionForAutoSave(wallet_id, user_id, type, amount, currency, DR_CR){
+  async createTransactionForAutoSave(wallet_id, gsc_id, target_unit, amount, source_unit, DR_CR){
     let tradeId = await this.getTradeID();
     const transactionData = {
-      Transaction_ID: this.genreateTranderId(),
-      Trade_ID : tradeId,
-      Timestamp: new Date(),
-      User_ID: user_id,
-      Wallet_ID: wallet_id,
-      DR_CR: DR_CR,
-      Unit: type,
-      Amount: amount,
-      Ref: `${type}/${currency}`
+      transaction_id: this.genTransactionID(),
+      trade_id : tradeId,
+      timestamp: new Date(),
+      gsc_id: gsc_id,
+      wallet_id: wallet_id,
+      dr_cr: DR_CR,
+      amount: amount,
+      ref: `${target_unit}/${source_unit}`
     }
 
     await this.createTransaction(transactionData);
@@ -65,27 +65,25 @@ class TransactionService {
 
     //transaction for cr
     const transactionDataForCr = {
-      Transaction_ID: this.genreateTranderId(),
-      Trade_ID : trade_id,
-      Timestamp: new Date(),
-      User_ID: from_user,
-      Wallet_ID: source_wallet,
-      DR_CR: 'CR',
-      Unit: type,
-      Amount: amount,
-      Ref: 'XAU/USD'
+      transaction_id: this.genTransactionID(),
+      trade_id : trade_id,
+      timestamp: new Date(),
+      gsc_id: from_user,
+      wallet_id: source_wallet,
+      dr_cr: 'CR',
+      amount: amount,
+      ref: 'XAU/USD'
     }
 
     const transactionDataForDr = {
-      Transaction_ID: this.genreateTranderId(),
-      Trade_ID : trade_id,
-      Timestamp: new Date(),
-      User_ID: from_user,
-      Wallet_ID: target_wallet,
-      DR_CR: 'DR',
-      Unit: type,
-      Amount: amount,
-      Ref: 'XAU/USD'
+      transaction_id: this.genTransactionID(),
+      trade_id : trade_id,
+      timestamp: new Date(),
+      user_id: from_user,
+      wallet_id: target_wallet,
+      dr_cr: 'DR',
+      amount: amount,
+      ref: 'XAU/USD'
     }
 
     await Promise.all([
@@ -97,7 +95,7 @@ class TransactionService {
     return true;
   }
 
-  genreateTranderId () {
+  genTransactionID () {
     return uuidv4();
   }
 
@@ -110,28 +108,61 @@ class TransactionService {
     return `AUT_${year}_${formattedSequence}`;
   }
 
-  calculate_total_amount(data) {
-    const totals = {};
+  // calculate_total_amount(data) {
+  //   const totals = {};
 
-    data.forEach(item => {
-        const { Unit, Amount } = item;
+  //   data.forEach(item => {
+  //       const { unit, amount } = item;
 
-        const amountNumber = parseFloat(Amount);
+  //       const amountNumber = parseFloat(amount);
 
-        if (totals[Unit]) {
-            totals[Unit] += amountNumber;
-        } else {
-            totals[Unit] = amountNumber;
+  //       if (totals[unit]) {
+  //           totals[unit] += amountNumber;
+  //       } else {
+  //           totals[unit] = amountNumber;
+  //       }
+  //   });
+
+  //   for (const unit in totals) {
+  //     totals[unit] = parseFloat(totals[unit].toFixed(5));
+  //   }
+
+  //   return totals;
+  // }
+
+  async calculate_total_amount(data) {
+    const totals = { CR: {}, DR: {} };
+
+    for (const item of data) {
+        const { wallet_id, dr_cr, amount } = item;
+        const amountNumber = parseFloat(amount);
+
+        // Fetch the unit from the Wallet table
+        const wallet = await walletService.getWalletById(wallet_id);
+
+        if (!wallet || !wallet.unit) {
+            console.warn(`No wallet unit found for Wallet_ID: ${wallet_id}`);
+            continue;
         }
-    });
 
-    for (const unit in totals) {
-      totals[unit] = parseFloat(totals[unit].toFixed(5));
+        const unit = wallet.unit; // Get the unit
+
+        if (dr_cr === 'CR') {
+            totals.CR[unit] = (totals.CR[unit] || 0) + amountNumber;
+        } else if (dr_cr === 'DR') {
+            totals.DR[unit] = (totals.DR[unit] || 0) + amountNumber;
+        }
+    }
+
+    // Round to 5 decimal places
+    for (const type in totals) {
+        for (const unit in totals[type]) {
+            totals[type][unit] = parseFloat(totals[type][unit].toFixed(5));
+        }
     }
 
     return totals;
-  }
-
+}
 
   async updateTradeID(){
       let traderId = await this.getTradeID();

@@ -1,5 +1,5 @@
 
-const userServices = require('../../User/services/userServices')
+const userServices = require('../../AutoSaveUser/services/userServices')
 
 class AuthRepository {
     createUser = async (userData) => {
