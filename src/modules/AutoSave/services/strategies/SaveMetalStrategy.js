@@ -2,7 +2,7 @@ const walletService = require("../../../Wallet/services/walletService");
 const transactionService = require("../../../Transactions/services/transactionService");
 const { getAllAvailablePlanAutoSaves, getAllAvailableGoalAutoSaves,getAutoSavePlanModeById , updateTotalCollectFreq } = require("../../repositories/autoSaveRepository");
 const livePrice = require("../../../LivePrice/liveprice");
-const { or } = require("sequelize");
+const { or, and } = require("sequelize");
 
 class SaveMetalStrategy {
     constructor() {
@@ -33,16 +33,14 @@ class SaveMetalStrategy {
             }
 
             for (let plan of availablePlans) {
-                console.log(plan);
                 if (plan.remaining_frequency !== 0 && plan.status === "active") {
                     await this.saveMetalPlan(plan);
                 }
             }
 
             for (const goal of availableGoals) {
-                console.log(goal);
-                if (goal.remaining_frequency !== 0 && plan.status === "active") {
-                    await this.saveMetalGoal(plan);
+                if (goal.remaining_frequency !== 0 && goal.status === "active") {
+                    await this.saveMetalGoal(goal);
                 }
             }
 
@@ -97,6 +95,7 @@ class SaveMetalStrategy {
         const transactions = await transactionService.getTransactionByTradeId(tradeId);
         const amounts = await transactionService.calculate_total_amount(transactions);
 
+        console.log(JSON.stringify(amounts, null, 2));
         for (const unit in amounts.CR) {
             const primaryWallet = await walletService.getPrimaryWallet(`${unit}_Wallet`);
             await transactionService.createTransactionForAutoSave(
@@ -104,7 +103,7 @@ class SaveMetalStrategy {
                 primaryWallet.gsc_id,
                 unit,
                 amounts.CR[unit],
-                'SGD',
+                '',
                 'DR'
             );
         }
@@ -116,7 +115,7 @@ class SaveMetalStrategy {
                 primaryWallet.gsc_id,
                 unit,
                 amounts.DR[unit],
-                'SGD',
+                '',
                 'CR'
             );
         }
@@ -157,54 +156,57 @@ class SaveMetalStrategy {
 
             // Convert to target unit (XAU, XAG, XPT)
             const dailySaveAmountOz = this.convertToTargetUnit(dailySaveAmountSGD, Target_Unit);
+
+            if (primaryWalletTarget_Unit.balance >=  dailySaveAmountOz && userSourceWallet.balance >= dailySaveAmount){
+                // Perform wallet transfer from admin to user
+                await walletService.walletToWalletTransfer(
+                    primaryWalletTarget_Unit.wallet_id,
+                    destination_wallet_id,
+                    Target_Unit,
+                    dailySaveAmountOz
+                );
             
-            // Perform wallet transfer from admin to user
-            await walletService.walletToWalletTransfer(
-                primaryWalletTarget_Unit.wallet_id,
-                destination_wallet_id,
-                Target_Unit,
-                dailySaveAmountOz
-            );
-    
-            // Perform wallet transfer from user to admin
-            await walletService.walletToWalletTransfer(
-                source_wallet_id,
-                primaryWalletSource_Unit.wallet_id,
-                Source_Unit,
-                dailySaveAmount
-            );
-    
-            // Create transaction for metal 
-            await transactionService.createTransactionForAutoSave(
-                destination_wallet_id,
-                userDestWallet == null ? '0' : userDestWallet.gsc_id,
-                Target_Unit,
-                dailySaveAmountOz,
-                Source_Unit,
-                'DR'
-            );
-
-            // Create transaction for currency
-            await transactionService.createTransactionForAutoSave(
-                destination_wallet_id,
-                userDestWallet == null ? '0' : userSourceWallet.gsc_id,
-                Target_Unit,
-                dailySaveAmount,
-                Source_Unit,
-                'CR'
-            );  
-
-            // Reduce Remaining Frequency count by 1
-            let updatedFrequency = remaining_frequency - 1;
+                // Perform wallet transfer from user to admin
+                await walletService.walletToWalletTransfer(
+                    source_wallet_id,
+                    primaryWalletSource_Unit.wallet_id,
+                    Source_Unit,
+                    dailySaveAmount
+                );
             
-            // Update the total collected amount
-            let updatedTotalCollect = parseFloat(total_collect || 0) + dailySaveAmountOz;
+                // Create transaction for metal 
+                await transactionService.createTransactionForAutoSave(
+                    destination_wallet_id,
+                    userDestWallet == null ? '0' : userDestWallet.gsc_id,
+                    Target_Unit,
+                    dailySaveAmountOz,
+                    Source_Unit,
+                    'DR'
+                );
+
+                // Create transaction for currency
+                await transactionService.createTransactionForAutoSave(
+                    source_wallet_id,
+                    userDestWallet == null ? '0' : userSourceWallet.gsc_id,
+                    Target_Unit,
+                    dailySaveAmount,
+                    Source_Unit,
+                    'CR'
+                );  
+
+                // Reduce Remaining Frequency count by 1
+                let updatedFrequency = remaining_frequency - 1;
+
+                // Update the total collected amount
+                let updatedTotalCollect = parseFloat(total_collect || 0) + dailySaveAmountOz;
 
 
-            // If frequency reaches 0, mark the plan as 'completed'
-            let updatedStatus = updatedFrequency === 0 ? 'completed' : status;
-            // Update the database
-            await updateTotalCollectFreq(plan_id, updatedFrequency, updatedTotalCollect, updatedStatus);
+                // If frequency reaches 0, mark the plan as 'completed'
+                let updatedStatus = updatedFrequency === 0 ? 'completed' : status;
+                // Update the database
+                await updateTotalCollectFreq(plan_id, updatedFrequency, updatedTotalCollect, updatedStatus);
+            }
+            
     
         } catch (error) {
             console.error("Error saving metal plan:", error);
@@ -215,7 +217,7 @@ class SaveMetalStrategy {
     async saveMetalGoal(autoSave) {
         try {
             const { plan_id, source_wallet_id, destination_wallet_id, target_amount, frequency, remaining_frequency, total_collect, status } = autoSave;
-            
+            console.log("plan_id:", plan_id)
             const userDestWallet = await walletService.getWalletById(destination_wallet_id);
             const userSourceWallet = await walletService.getWalletById(source_wallet_id);
 
@@ -248,51 +250,63 @@ class SaveMetalStrategy {
             const primaryWalletSource_Unit = await walletService.getPrimaryWallet(`${Source_Unit}_Wallet`);
             const primaryWalletTarget_Unit = await walletService.getPrimaryWallet(`${Target_Unit}_Wallet`);
             
-            // Transfer from admin to user in Target_Unit
-            await walletService.walletToWalletTransfer(
-                primaryWalletTarget_Unit.wallet_id,
-                destination_wallet_id,
-                Target_Unit,
-                dailySaveAmountOz
-            );
+            console.log("primaryWalletTarget_Unit.balance:"+primaryWalletTarget_Unit.balance)
+            console.log("dailySaveAmountOz:"+dailySaveAmountOz)
+            console.log("userSourceWallet.balance:"+userSourceWallet.balance)
+            console.log("dailySaveAmount"+dailySaveAmount)
 
-            // Transfer from user to admin in Source_Unit
-            await walletService.walletToWalletTransfer(
-                source_wallet_id,
-                primaryWalletSource_Unit.wallet_id,
-                Source_Unit,
-                dailySaveAmount
-            );    
-                    
-           // Create transaction for user's target  
-           await transactionService.createTransactionForAutoSave(
-                destination_wallet_id,
-                userDestWallet == null ? '0' : userDestWallet.gsc_id,
-                Target_Unit,
-                dailySaveAmountOz,
-                Source_Unit,
-                'DR'
-            );
+            if (primaryWalletTarget_Unit.balance >=  dailySaveAmountOz && userSourceWallet.balance >= dailySaveAmount){
+                // Transfer from admin to user in Target_Unit
+                await walletService.walletToWalletTransfer(
+                    primaryWalletTarget_Unit.wallet_id,
+                    destination_wallet_id,
+                    Target_Unit,
+                    dailySaveAmountOz
+                );
 
-            // Create transaction for user's source
-            await transactionService.createTransactionForAutoSave(
-                destination_wallet_id,
-                userDestWallet == null ? '0' : userDestWallet.gsc_id,
-                Target_Unit,
-                dailySaveAmount,
-                Source_Unit,
-                'CR'
-            );  
-            // Reduce Remaining Frequency count by 1
-            let updatedFrequency = remaining_frequency - 1
-            // Update the total collected amount
-            let updatedTotalCollect = parseFloat(total_collect || 0) + dailySaveAmountOz;
-    
-            // If frequency reaches 0, mark the plan as 'completed'
-            let updatedStatus = updatedFrequency === 0 ? 'completed' : status;
-    
-            // Update the database
-            await updateTotalCollectFreq(plan_id, updatedFrequency, updatedTotalCollect, updatedStatus);
+                // Transfer from user to admin in Source_Unit
+                await walletService.walletToWalletTransfer(
+                    source_wallet_id,
+                    primaryWalletSource_Unit.wallet_id,
+                    Source_Unit,
+                    dailySaveAmount
+                );    
+
+                // Create transaction for user's target  
+                await transactionService.createTransactionForAutoSave(
+                    destination_wallet_id,
+                    userDestWallet == null ? '0' : userDestWallet.gsc_id,
+                    Target_Unit,
+                    dailySaveAmountOz,
+                    Source_Unit,
+                    'DR'
+                );
+
+                // Create transaction for user's source
+                await transactionService.createTransactionForAutoSave(
+                    source_wallet_id,
+                    userDestWallet == null ? '0' : userDestWallet.gsc_id,
+                    Target_Unit,
+                    dailySaveAmount,
+                    Source_Unit,
+                    'CR'
+                );  
+                // Reduce Remaining Frequency count by 1
+                let updatedFrequency = remaining_frequency - 1
+                // Update the total collected amount
+                let updatedTotalCollect = parseFloat(total_collect || 0) + dailySaveAmountOz;
+            
+                // If frequency reaches 0, mark the plan as 'completed'
+                let updatedStatus = updatedFrequency === 0 ? 'completed' : status;
+            
+                // Update the database
+                await updateTotalCollectFreq(plan_id, updatedFrequency, updatedTotalCollect, updatedStatus, "goal");
+                }
+            else {
+                console.error("Insufficient balance: Cannot complete auto-save transaction.");
+                console.log(`Required: ${dailySaveAmountOz} ${Target_Unit}, ${dailySaveAmount} ${Source_Unit}`);
+                console.log(`Available: ${primaryWalletTarget_Unit.balance} ${Target_Unit}, ${userSourceWallet.balance} ${Source_Unit}`);
+            }
 
         } catch (error) {
             console.error("Error saving metal goal:", error);

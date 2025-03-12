@@ -5,7 +5,7 @@ const createAutoSaveGoalMode = async (req, res) => {
     const data = req.body;
     data.mode = 'goal';
     let value = await autoSaveService.createAutoSave(data);
-    res.status(200).json({ result: true, message: "sucessfully create auto save", value});
+    res.status(200).json({ result: true, message: "sucessfully create auto save"});
   } catch (error) {
     res.status(500).json({ error: error});
     throw new Error(`Error creating AutoSave: ${error.message}`);
@@ -17,7 +17,7 @@ const createAutoSavePlanMode = async (req, res) => {
     const data = req.body;
     data.mode = 'plan';
     let value = await autoSaveService.createAutoSave(data);
-    res.status(200).json({result: true, message: "Successfully created AutoSave.", value});
+    res.status(200).json({result: true, message: "Successfully created AutoSave."});
   } catch (error) {
     res.status(500).json({ error: error});
     throw new Error(`Error creating AutoSave: ${error.message}`);

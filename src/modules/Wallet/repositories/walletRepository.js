@@ -42,8 +42,6 @@ class WalletRepository {
   }
 
   async updateWallet(walletId, data) {
-    console.log("Update Wallet", walletId, data);
-
     if (!data || Object.keys(data).length === 0) {
         throw new Error("No data provided for update.");
     }

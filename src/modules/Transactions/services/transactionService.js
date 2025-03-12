@@ -2,6 +2,7 @@ const transactionRepository = require("../repositories/transactionRepository");
 const { v4: uuidv4 } = require('uuid');
 const path = require('path');
 const fs = require('fs');
+const { Json } = require("sequelize/lib/utils");
 
 
 
@@ -135,13 +136,14 @@ class TransactionService {
   async calculate_total_amount(data) {
     const totals = { CR: {}, DR: {} };
 
+    const walletService = require('../../Wallet/services/walletService'); 
     for (const item of data) {
         const { wallet_id, dr_cr, amount } = item;
         const amountNumber = parseFloat(amount);
-        const walletService = require('../../Wallet/services/walletService'); 
         // Fetch the unit from the Wallet table
         const wallet = await walletService.getWalletById(wallet_id);
-
+        
+        console.log(JSON.stringify(wallet, null, 2));
         if (!wallet || !wallet.unit) {
             console.warn(`No wallet unit found for Wallet_ID: ${wallet_id}`);
             continue;

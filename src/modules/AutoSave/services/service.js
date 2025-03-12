@@ -5,9 +5,8 @@ const AutoSaveRepository = require('../repositories/autoSaveRepository')
 
 const createAutoSave = (data) => {
   try {
-    
-    let result = new AutoSaveProcessor(AutoSaveProcessor.createStrategy(AutoSaveType.CREATE)).process(data);;
-    
+    data.remaining_frequency = data.remaining_frequency  ?? data.frequency;
+    let result = new AutoSaveProcessor(AutoSaveProcessor.createStrategy(AutoSaveType.CREATE)).process(data);
     return result;
 
   } catch (error) {

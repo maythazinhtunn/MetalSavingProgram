@@ -10,20 +10,35 @@ const updatePlanAutoSave = () => {
   return "createAutoSave" 
 };
 
-const updateTotalCollectFreq = async (planId, newRemainingFrequency, newTotalCollect, newStatus) => {
+const updateTotalCollectFreq = async (planId, newRemainingFrequency, newTotalCollect, newStatus, mode = "plan") => {
   try {
-    
-    await AutosaveConfigurationsPlanMode.update(
-      { 
-        remaining_frequency: newRemainingFrequency,
-        total_collect: newTotalCollect,
-        status: newStatus,
-        updated_at: new Date()
-      },
-      { 
-        where: { plan_id: planId } 
-      }
-    );
+    if (mode === "plan"){
+      await AutosaveConfigurationsPlanMode.update(
+        { 
+          remaining_frequency: newRemainingFrequency,
+          total_collect: newTotalCollect,
+          status: newStatus,
+          updated_at: new Date()
+        },
+        { 
+          where: { plan_id: planId } 
+        }
+      );
+    }
+    if (mode === "goal"){
+      await AutosaveConfigurationsGoalMode.update(
+        { 
+          remaining_frequency: newRemainingFrequency,
+          total_collect: newTotalCollect,
+          status: newStatus,
+          updated_at: new Date()
+        },
+        { 
+          where: { plan_id: planId } 
+        }
+      );
+    }
+
   } catch (error) {
     console.error('Error updating record:', error);
   }
