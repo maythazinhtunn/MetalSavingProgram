@@ -19,8 +19,9 @@ const validateWallet = (data) => {
 const transferWalletSchmea = Joi.object({
   source_wallet_id: Joi.string().required(),
   destination_wallet_id: Joi.string().required(),
-  unit: Joi.string().valid('USD', 'SGD', 'MYR', 'XAU', 'XAG', 'XPT').required(),
-  balance: Joi.number().required()
+  // unit: Joi.string().valid('USD', 'SGD', 'MYR', 'XAU', 'XAG', 'XPT').required(),
+  amount: Joi.number().required(),
+  gsc_id: Joi.string().max(20).optional()
 })
 
 const validateTransferWallet = (data) => {

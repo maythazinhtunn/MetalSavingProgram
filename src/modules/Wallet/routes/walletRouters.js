@@ -7,7 +7,7 @@ const authMiddleware = require('../../../middleware/authMiddleware')
 router.use(authMiddleware)
 
 router.post('/', walletController.createWallet);
-router.post('/transfer', walletController.transferWallet);
+router.post('/own_wallet/transfer', walletController.transferOwnWallet);
 router.get('/', walletController.getAllWallets);
 router.get('/wallets/:walletId', walletController.getWalletById);
 router.get('/user/:userId', walletController.getWalletByUser);

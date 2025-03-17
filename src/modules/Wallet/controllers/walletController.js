@@ -1,5 +1,6 @@
 const walletService = require('../services/walletService');
 const { validateTransferWallet } = require('../validators/walletvalidation');
+const transactionService = require("../../Transactions/services/transactionService");
 
 class WalletController {
   async createWallet(req, res) {
@@ -11,16 +12,32 @@ class WalletController {
     }
   }
 
-  async transferWallet(req, res) {
+  async transferOwnWallet(req, res) {
     const { error } = await validateTransferWallet(req.body);
     if (error) {
       return res.status(400).json({ error: error.details });
     }
 
     try {
-      const { source_wallet_id, destination_wallet_id, unit, balance } = req.body;
-      const transferResult = await walletService.walletToWalletTransfer( source_wallet_id, destination_wallet_id, unit, balance);
-      res.status(400).json({data : { soruce: source_wallet_id, destination: destination_wallet_id, unit: unit, Balance: balance}})
+      const { source_wallet_id, destination_wallet_id, amount, gsc_id } = req.body;
+      
+      const source_wallet = await walletService.getWalletById(source_wallet_id);
+      const destination_wallet = await walletService.getWalletById(destination_wallet_id);
+    
+      const walletToWalletResult = await walletService.walletToWalletTransfer( source_wallet_id, 
+                                                                               destination_wallet_id, 
+                                                                               source_wallet.unit, 
+                                                                               amount);
+      
+      
+      const transactionResult = await transactionService.createTransactionForWtoW(source_wallet_id, 
+                                                        destination_wallet_id, 
+                                                        source_wallet.unit, 
+                                                        destination_wallet.unit,
+                                                        amount,
+                                                        gsc_id )
+      
+      res.status(200).json({data : { walletToWalletResult , transactionResult}})
 
     } catch (error) {
       res.status(500).json({ error: error.message });

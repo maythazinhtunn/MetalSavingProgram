@@ -26,6 +26,7 @@ class AutoSaveProcessor {
      */
     process(data = {}) {
         if(this.strategy) {
+            console.log("process", this.strategy)
             this.strategy.execute(data);
         }else {
             console.log('No strategy set');
@@ -54,6 +55,7 @@ class AutoSaveProcessor {
             case AutoSaveType.SAVEMETAL:
                 return new SaveMetalStrategy();
             case AutoSaveType.STORAGEFEE:
+                console.log("Create Strategry")
                 return new StorageFeeStrategy();
             default:
                 throw new Error("Invalid");

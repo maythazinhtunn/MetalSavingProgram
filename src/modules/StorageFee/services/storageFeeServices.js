@@ -1,4 +1,6 @@
 const storageFeeConfigurationRepository = require('../repositories/storageFeeRepository');
+const AutoSaveProcessor = require('../../AutoSave/services/AutoSave');
+const AutoSaveType = require('../../AutoSave/services/AutoSaveType');
 
 class StorageFeeConfigurationService {
   async createStorageFeeConfiguration(data) {
@@ -20,6 +22,17 @@ class StorageFeeConfigurationService {
   async deleteStorageFeeConfiguration(walletId, unit) {
     return await storageFeeConfigurationRepository.delete(walletId, unit);
   }
+
+  async collectStorageFeesConfiguration(data) {
+    try {
+      console.log("SF",AutoSaveType.STORAGEFEE)
+      new AutoSaveProcessor(AutoSaveProcessor.createStrategy(AutoSaveType.STORAGEFEE)).process(data);;
+      return true;
+  
+    } catch (error) {
+      throw new Error(`Error collection Storage fees from metal wallet: ${error.message}`);
+    }
+  };
 }
 
 module.exports = new StorageFeeConfigurationService();

@@ -2,64 +2,119 @@ const { Storage_Fee_Configuration } = require('../../../../models');
 const transactionService = require("../../../Transactions/services/transactionService");
 const walletService = require("../../../Wallet/services/walletService");
 const livePrice = require("../../../LivePrice/liveprice");
-
+const moment = require("moment"); 
 class StorageFeeStrategy {
-    async execute(data={}) {
-        // let storageFees = await this.getAllStorageFees();
-        // const primaryWallet = await walletService.getPrimaryWallet();
 
-        // for(let storageFee of storageFees) {    
-        //     const userWallet = await walletService.getWalletById(storageFee.Wallet_ID);
+    constructor() {
+        this.priceData = null; // Initialize price as null
+        console.log("inside constructor")
+    }
 
-        //     let storageFeeForCurrentMonth;
-        //     if(storageFee.Source_Unit == storageFee.Unit){
-        //         const user_choose_pay_units = userWallet[storageFee.Source_Unit]
-        //         const storageFeeUnit = user_choose_pay_units * storageFee.Rate
-        //         let dailyStorageFee = storageFeeUnit / 365;
-        //         let numberOfDays = this.countDaysForCurrentMonth();
-        //         storageFeeForCurrentMonth = numberOfDays * dailyStorageFee;
-        //     }else {
+    async execute(data) {
+        let storageFees = await this.getAllStorageFees();
 
-        //         //user choose unit different unit
-        //         const units_user_choose_to_pay_storagefee = userWallet[storageFee.Source_Unit]
+        for (const storageFee of storageFees) {  
+            console.log(storageFee)  
+            // Retrieve wallets related to the storage fee
+            const sourceWallet = await walletService.getWalletById(storageFee.source_wallet_id);
+            const storageFeeWallet = await walletService.getWalletById(storageFee.wallet_id);
+            
+            // Ensure wallet data exists before proceeding
+            if (!storageFeeWallet || !sourceWallet) {
+                console.error("Error: Wallet data is missing for storage fee entry.");
+                continue; // Skip this iteration if data is missing
+            }
+        
+            // Fetch live metal prices
+            this.priceData  = await livePrice.readDataFromFile();
+            console.log("Live Price Data:", JSON.stringify(this.priceData , null, 2));
+        
+            // Retrieve wallet balance and unit
+            const storageWalletBalance = storageFeeWallet.balance;
+            const metalUnit = storageFeeWallet.unit; // Example: "GOLD"
+            const exchangeRateKey = `${metalUnit}USD.GSW`; // Construct exchange key
+        
+            // Ensure the exchange rate exists in price data
+            if (!this.priceData [exchangeRateKey]) {
+                console.error(`Error: Exchange rate for ${exchangeRateKey} not found.`);
+                continue;
+            }
+        
+            // Convert storage wallet balance to USD using live price
+            const storageWalletBalanceUSD = storageWalletBalance * this.priceData[exchangeRateKey];
+        
+            // Determine total days in the current year (leap year check)
+            const totalDaysInYear = moment().isLeapYear() ? 366 : 365;
+        
+            // Calculate daily storage fees
+            const dailyStorageFee = storageWalletBalanceUSD / totalDaysInYear;
+            
+            // Log calculated daily storage fee
+            console.log(`Daily Storage Fee: ${dailyStorageFee.toFixed(2)} USD`);
 
-        //         //get user save metal storage fee
-        //         const storagefee_amount_of_save_metal = userWallet[storageFee.Unit] * storageFee.Rate
+            // Number of Days in this month 
+            const noOfDays = this.countDaysForLastMonth();
 
-        //         //get exchange rate                
-        //         const exchangeRate = await this.getExchangeRate(storageFee.Source_Unit, storageFee.Unit);
+            // StorageFeeChargesForMonth
+            const storageFeesForLastMonth = noOfDays * dailyStorageFee
 
-        //         //convert user save metal storage fee to target unit
-        //         const convertedStorageFeeUnit = storagefee_amount_of_save_metal * exchangeRate;
+            console.log(`Storage Fee For Last Month: ${storageFeesForLastMonth}`);
 
-        //         //get daily storage fee in target unit
-        //         let dailyStorageFee = convertedStorageFeeUnit / 365;
+            // Calculate Storage fees from  source wallet
+            const sourceWalletUnit = sourceWallet.unit
+            
+            let storageFeesForLastMonthSource = storageFeesForLastMonth
 
-        //         //get number of days in current month
-        //         let numberOfDays = this.countDaysForCurrentMonth();
+            if ( sourceWalletUnit === "SGD" ){
 
-        //         //calculate the storage fee in month
-        //         storageFeeForCurrentMonth = numberOfDays * dailyStorageFee;
-        //     }
+                storageFeesForLastMonthSource = storageFeesForLastMonth * this.priceData[exchangeRateKey]
 
-        //     await walletService.walletToWalletTransfer(
-        //         storageFee.Wallet_ID,
-        //         primaryWallet.Wallet_ID,
-        //         storageFeeForCurrentMonth,
-        //         storageFee.Source_Unit 
-        //     );
+            } else if (sourceWalletUnit === "XAU" || sourceWalletUnit === "XAG" || sourceWalletUnit === "XPT"){
+                
+                storageFeesForLastMonthSource = storageFeesForLastMonth * this.priceData[`${sourceWalletUnit}USD.GSW]`]
+            
+            } 
+            else if (sourceWalletUnit === "USD"){
+                
+                storageFeesForLastMonthSource = storageFeesForLastMonthSource
+            
+            }else {
+                console.error(`Error: Exchange rate for ${sourceWalletUnit} not found.`);
+                continue;
+            }
 
-        //     await transactionService.createTransactionForAutoSave(
-        //         storageFee.Wallet_ID,
-        //         userWallet == null ? '0' : userWallet.GSC_ID,
-        //         storageFee.Source_Unit,
-        //         storageFeeForCurrentMonth,
-        //         storageFee.Source_Unit,
-        //         'CR'
-        //     );
-        // }
+            const primaryWalletTargetUnit = await walletService.getPrimaryWallet(`${sourceWalletUnit}_Wallet`);
 
-        // await this.updatePrimary();
+            // wallet transfer from user to admin
+            await walletService.walletToWalletTransfer(
+                sourceWallet.wallet_id,
+                primaryWalletTargetUnit.wallet_id,
+                sourceWalletUnit,
+                storageFeesForLastMonthSource
+            );
+
+            // transaction for user
+            await transactionService.createTransactionForAutoSave(
+                sourceWallet.wallet_id,
+                sourceWallet.gsc_id,
+                primaryWalletTargetUnit.unit,
+                storageFeesForLastMonthSource,
+                sourceWallet.unit,
+                'CR'
+            );
+
+            // transaction for admin
+            await transactionService.createTransactionForAutoSave(
+                primaryWalletTargetUnit.wallet_id,
+                primaryWalletTargetUnit.gsc_id,
+                sourceWallet.unit,
+                storageFeesForLastMonthSource,
+                primaryWalletTargetUnit.unit,
+                'DR'
+            );
+
+        }
+        
     }
 
     async updatePrimary() {
@@ -103,6 +158,14 @@ class StorageFeeStrategy {
         return 1;
     }
     
+    countDaysForLastMonth() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = now.getMonth(); // Get last month (JavaScript months are 0-based)
+    
+        return new Date(year, month, 0).getDate(); 
+    }
+    
     countDaysForCurrentMonth(){
         const now = new Date();
         const year = now.getFullYear();
@@ -116,8 +179,8 @@ class StorageFeeStrategy {
 }
 
 
-let s = new StorageFeeStrategy();
-s.execute();
+// let s = new StorageFeeStrategy();
+// s.execute();
 
 
 module.exports = StorageFeeStrategy;

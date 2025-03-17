@@ -43,14 +43,14 @@ class TransactionService {
     return await transactionRepository.getTransactionByWalletIdAndUserId(walletId, userId);
   }
 
-  async createTransactionForAutoSave(wallet_id, gsc_id, target_unit, amount, source_unit, DR_CR){
+  async createTransactionForAutoSave(wallet_id, user_id, target_unit, amount, source_unit, DR_CR){
 
     let tradeId = await this.getTradeID();
     const transactionData = {
       transaction_id: this.genTransactionID(),
       trade_id : tradeId,
       timestamp: new Date(),
-      gsc_id: gsc_id,
+      gsc_id: user_id,
       wallet_id: wallet_id,
       dr_cr: DR_CR,
       amount: amount,
@@ -63,30 +63,30 @@ class TransactionService {
   }
 
 
-  async createTransactionForWtoW(source_wallet, target_wallet, amount, type, from_user, to_user){
-    const trade_id = await this.getTradeID();
+  async createTransactionForWtoW(source_wallet_id, target_wallet_id, source_unit,target_unit, amount, user_id){
+    let tradeId = await this.getTradeID();
 
     //transaction for cr
     const transactionDataForCr = {
       transaction_id: this.genTransactionID(),
-      trade_id : trade_id,
+      trade_id : tradeId,
       timestamp: new Date(),
-      gsc_id: from_user,
-      wallet_id: source_wallet,
+      gsc_id: user_id,
+      wallet_id: source_wallet_id,
       dr_cr: 'CR',
       amount: amount,
-      ref: 'XAU/USD'
+      ref: `${target_unit}/${source_unit}`
     }
 
     const transactionDataForDr = {
       transaction_id: this.genTransactionID(),
-      trade_id : trade_id,
+      trade_id : tradeId,
       timestamp: new Date(),
-      user_id: from_user,
-      wallet_id: target_wallet,
+      gsc_id: user_id,
+      wallet_id: target_wallet_id,
       dr_cr: 'DR',
       amount: amount,
-      ref: 'XAU/USD'
+      ref: `${target_unit}/${source_unit}`
     }
 
     await Promise.all([

@@ -1,4 +1,4 @@
-const autoSaveService = require('../services/service');
+const autoSaveService = require('../services/autosaveService');
 
 const createAutoSaveGoalMode = async (req, res) => {
   try {

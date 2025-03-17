@@ -65,9 +65,9 @@ class WalletService {
     const toWallet = await walletRepository.getWalletById(toWalletId);
 
 
-    if(fromWallet.gsc_id === toWallet.gsc_id){
-      throw new Error('Cannot transfer to the same User wallet right now.');
-    }
+    // if(fromWallet.gsc_id === toWallet.gsc_id){
+    //   throw new Error('Cannot transfer to the same User wallet right now.');
+    // }
 
     if (!fromWallet || !toWallet) {
         throw new Error('One or both wallets not found.');
@@ -78,11 +78,11 @@ class WalletService {
         throw new Error(`Invalid asset type: ${Unit}`);
     }
 
-    if (fromWallet['Unit'] !== toWallet['Unit']) {
+    if (fromWallet['unit'] !== toWallet['unit']) {
         throw new Error(`Wallets must support the ${Unit} asset for transfer.`);
     }
 
-    if (fromWallet['Balance'] < Balance) {
+    if (fromWallet['balance'] < Balance) {
         throw new Error(`Insufficient ${Unit} balance in the source wallet.`);
     }
     const fromWalletBalance = parseFloat(fromWallet['balance']); // Ensure correct case

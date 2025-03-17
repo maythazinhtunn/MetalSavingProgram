@@ -10,6 +10,15 @@ class StorageFeeConfigurationController {
     }
   }
 
+  async collect(req, res) {
+    try {
+      const data = await storageFeeConfigurationService.collectStorageFeesConfiguration();
+      res.status(201).json(data);
+    } catch (error) {
+      res.status(400).json({ error: error.message });
+    }
+  }
+
   async getAll(req, res) {
     try {
       const {page, pageSize} = req.query;

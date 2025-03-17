@@ -1,6 +1,6 @@
 const walletService = require("../../../Wallet/services/walletService");
 const transactionService = require("../../../Transactions/services/transactionService");
-const { getAllAvailablePlanAutoSaves, getAllAvailableGoalAutoSaves,getAutoSavePlanModeById , updateTotalCollectFreq } = require("../../repositories/autoSaveRepository");
+const { getAllAvailablePlanAutoSaves, getAllAvailableGoalAutoSaves, updateTotalCollectFreq } = require("../../repositories/autoSaveRepository");
 const livePrice = require("../../../LivePrice/liveprice");
 const { or, and } = require("sequelize");
 
@@ -51,42 +51,6 @@ class SaveMetalStrategy {
             
         }
     }
-
-    // async updatePrimary() {
-    //     try {
-    //         const primaryWallet = await walletService.getPrimaryWallet();
-    //         const tradeId = await transactionService.getTradeID();
-    //         const transactions = await transactionService.getTransactionByTradeId(tradeId);
-    //         const amounts = transactionService.calculate_total_amount(transactions);
-
-    //         for (const [unit, amount] of Object.entries(amounts)) {
-
-    //             if(unit === 'XAU' || unit === 'XAG' || unit === 'XPT'){
-    //                 await transactionService.createTransactionForAutoSave(
-    //                     primaryWallet.Wallet_ID,
-    //                     primaryWallet.GSC_ID,
-    //                     unit,
-    //                     amount,
-    //                     'SGD',
-    //                     'CR'
-    //                 );
-    //             }else{
-    //                 await transactionService.createTransactionForAutoSave(
-    //                     primaryWallet.Wallet_ID,
-    //                     primaryWallet.GSC_ID,
-    //                     unit,
-    //                     amount,
-    //                     'SGD',
-    //                     'DR'
-    //                 );
-    //             }
-    //         }
-
-    //         await transactionService.updateTradeID();
-    //     } catch (error) {
-    //         console.error("Error updating primary wallet:", error);
-    //     }
-    // }
 
     async updatePrimary() {
     try {
@@ -143,19 +107,20 @@ class SaveMetalStrategy {
             
             // Calculate daily save amount
             let dailySaveAmount = source_amount / frequency;
-            let dailySaveAmountSGD = 0
+            let dailySaveAmountUSD = 0
 
             console.log("DailySaveAmount"+dailySaveAmount )
-            if (Source_Unit === 'USD') {
-                dailySaveAmountSGD = dailySaveAmount * this.price["USDSGD.GS"]; 
+
+            if (Source_Unit === 'SGD') {
+                dailySaveAmountUSD = dailySaveAmount / this.price["USDSGD.GS"]; 
             }//need to also add for MYR?
             else{
-                dailySaveAmountSGD = dailySaveAmount
+                dailySaveAmountUSD = dailySaveAmount
             }
-            console.log("dailySaveAmount"+dailySaveAmountSGD )
+            console.log("dailySaveAmount"+dailySaveAmountUSD )
 
             // Convert to target unit (XAU, XAG, XPT)
-            const dailySaveAmountOz = this.convertToTargetUnit(dailySaveAmountSGD, Target_Unit);
+            const dailySaveAmountOz = this.convertToTargetUnit(dailySaveAmountUSD, Target_Unit);
 
             if (primaryWalletTarget_Unit.balance >=  dailySaveAmountOz && userSourceWallet.balance >= dailySaveAmount){
                 // Perform wallet transfer from admin to user
@@ -217,7 +182,6 @@ class SaveMetalStrategy {
     async saveMetalGoal(autoSave) {
         try {
             const { plan_id, source_wallet_id, destination_wallet_id, target_amount, frequency, remaining_frequency, total_collect, status } = autoSave;
-            console.log("plan_id:", plan_id)
             const userDestWallet = await walletService.getWalletById(destination_wallet_id);
             const userSourceWallet = await walletService.getWalletById(source_wallet_id);
 
@@ -227,20 +191,21 @@ class SaveMetalStrategy {
             // Calculate daily save amount in ounces
             const dailySaveAmountOz = target_amount / frequency;
 
-            let dailySaveAmountSGD = 0;
+            let dailySaveAmountUSD = 0;
 
-            // Convert to SGD based on the Target_Unit
+            // Convert to USD based on the Target_Unit
             if (Target_Unit === "XAU" || Target_Unit === "XAG" || Target_Unit === "XPT") {
-                let target_metal_concat = Target_Unit + "SGD.GSW";
-                dailySaveAmountSGD = dailySaveAmountOz * this.price[target_metal_concat];
+                const target_metal_concat = `${Target_Unit}USD.GSW`;
+                dailySaveAmountUSD = dailySaveAmountOz * this.price[target_metal_concat];
             }
             
-            let dailySaveAmount = dailySaveAmountSGD;
+            let dailySaveAmount = dailySaveAmountUSD;
             if (Source_Unit === "XAU" || Source_Unit === "XAG" || Source_Unit === "XPT") {
-                let target_metal_concat = Source_Unit + "SGD.GSW";
-                dailySaveAmount = dailySaveAmountSGD / this.price[target_metal_concat];
-            } else if (Source_Unit === "USD") { 
-                dailySaveAmount = dailySaveAmountSGD / this.price["USDSGD.GS"];
+                const source_metal_concat = `${Source_Unit}USD.GSW`;
+                dailySaveAmount = dailySaveAmountUSD / this.price[source_metal_concat];
+
+            } else if (Source_Unit === "SGD") { 
+                dailySaveAmount = dailySaveAmountUSD * this.price["USDSGD.GS"];
             } else {
                 throw new Error(`Unsupported Source_Unit: ${Source_Unit}`);
             }
@@ -315,9 +280,9 @@ class SaveMetalStrategy {
 
     convertToTargetUnit(amount, targetUnit) {
         const conversionRates = {
-            'XAU': this.price["XAUSGD.GSW"],
-            'XAG': this.price["XAGSGD.GSW"],
-            'XPT': this.price["XPTSGD.GSW"]
+            'XAU': this.price["XAUUSD.GSW"],
+            'XAG': this.price["XAGUSD.GSW"],
+            'XPT': this.price["XPTUSD.GSW"]
         };
 
         if (!conversionRates[targetUnit]) {
