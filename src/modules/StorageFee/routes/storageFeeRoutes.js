@@ -7,7 +7,8 @@ const authMiddleware = require('../../../middleware/authMiddleware')
 router.use(authMiddleware)
 
 router.post('/', storageFeeConfigurationController.create);
-router.post('/storage-fees/collect', storageFeeConfigurationController.collect); // collected storage fees
+router.post('/collect', storageFeeConfigurationController.collect); // collected storage fees
+router.post('/execute', storageFeeConfigurationController.execute); // exectue storage fees
 router.get('/', storageFeeConfigurationController.getAll);
 router.get('/:wallet_id', storageFeeConfigurationController.getOne);
 router.put('/:wallet_id', storageFeeConfigurationController.update);

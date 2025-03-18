@@ -86,62 +86,9 @@ class StorageFeeStrategy {
                 continue;
             }
 
-            const primaryWalletTargetUnit = await walletService.getPrimaryWallet(`${sourceWalletUnit}_Wallet`);
+            // const primaryWalletTargetUnit = await walletService.getPrimaryWallet(`${sourceWalletUnit}_Wallet`);
 
-            await this.processStorageFee(sourceWallet, primaryWalletTargetUnit, sourceWalletUnit, dailyStorageFee, storageFee);
-
-
-            // if (dailyStorageFee > 0){
-            //     // wallet transfer from user to admin
-            //     await walletService.walletToWalletTransfer(
-            //         sourceWallet.wallet_id,
-            //         primaryWalletTargetUnit.wallet_id,
-            //         sourceWalletUnit,
-            //         dailyStorageFee
-            //     );
-            //     // transaction for user
-            //     await transactionService.createTransactionForAutoSave(
-            //         sourceWallet.wallet_id,
-            //         sourceWallet.gsc_id,
-            //         "StorageFees_",
-            //         dailyStorageFee,
-            //         sourceWallet.wallet_id,
-            //         'CR'
-            //     );
-
-            //     // transaction for admin
-            //     await transactionService.createTransactionForAutoSave(
-            //         primaryWalletTargetUnit.wallet_id,
-            //         primaryWalletTargetUnit.gsc_id,
-            //         "StorageFees_",
-            //         dailyStorageFee,
-            //         primaryWalletTargetUnit.wallet_id,
-            //         'DR'
-            // );
-
-            // try {
-            //     let total_fees_due = parseFloat(storageFee.total_fees_due) + parseFloat(dailyStorageFee);
-            //     total_fees_due = parseFloat(total_fees_due.toFixed(5));  // Ensure precision before update
-            
-            //     const update_data = { total_fees_due };
-                
-            //     // Dynamic filter condition
-            //     const filters = { wallet_id: storageFee.wallet_id };
-            
-            //     console.log("Updating Storage Fees with:", { filters, update_data });
-            
-            //     const storageFeeUpdate = await storageFeeServices.updateStorageFee(filters, update_data);
-                
-            //     if (!storageFeeUpdate) {
-            //         console.error("Failed to update storage fees:", filters, update_data);
-            //     } else {
-            //         console.log("StorageFeeUpdateResult:", storageFeeUpdate);
-            //     }
-            // } catch (error) {
-            //     console.error("Error updating storage fees:", error);
-            // }
-            // }
-
+            await this.processStorageFeeCollect(dailyStorageFee, storageFee);
 
         }
         
@@ -209,15 +156,16 @@ class StorageFeeStrategy {
         return await livePrice.readDataFromFile();
     }
 
-    async processStorageFee(sourceWallet, primaryWalletTargetUnit, sourceWalletUnit, dailyStorageFee, storageFee) {
+    async processStorageFeeCollect(dailyStorageFee, storageFee) {
         if (dailyStorageFee <= 0) return;
     
         try {
-            await this.performWalletTransfer(sourceWallet, primaryWalletTargetUnit, sourceWalletUnit, dailyStorageFee);
-            await this.recordTransactions(sourceWallet, primaryWalletTargetUnit, dailyStorageFee);
+            // await this.performWalletTransfer(sourceWallet, primaryWalletTargetUnit, sourceWalletUnit, dailyStorageFee);
+            // await this.recordTransactions(sourceWallet, primaryWalletTargetUnit, dailyStorageFee);
+            
             await this.updateStorageFees(storageFee, dailyStorageFee);
         } catch (error) {
-            console.error("Error processing storage fee:", error);
+            console.error("Error processing storage fee collect:", error);
         }
     }
     

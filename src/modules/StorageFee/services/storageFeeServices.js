@@ -32,6 +32,16 @@ class StorageFeeConfigurationService {
       throw new Error(`Error collection Storage fees from metal wallet: ${error.message}`);
     }
   };
+
+  async executeStorageFees(data) {
+    try {
+      new AutoSaveProcessor(AutoSaveProcessor.createStrategy(AutoSaveType.STORAGE_EXECUTE)).process(data);;
+      return true;
+  
+    } catch (error) {
+      throw new Error(`Error collection Storage fees from metal wallet: ${error.message}`);
+    }
+  };
 }
 
 module.exports = new StorageFeeConfigurationService();

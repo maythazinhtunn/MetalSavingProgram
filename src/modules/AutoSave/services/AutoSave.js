@@ -57,10 +57,8 @@ class AutoSaveProcessor {
             case AutoSaveType.SAVEMETAL:
                 return new SaveMetalStrategy();
             case AutoSaveType.STORAGE_COLLECT:
-                console.log("Create Strategry")
                 return new StorageFeeStrategy();
             case AutoSaveType.STORAGE_EXECUTE:
-                console.log("Create Strategry")
                 return new StorageFeeExecuteStrategy();
             default:
                 throw new Error("Invalid");

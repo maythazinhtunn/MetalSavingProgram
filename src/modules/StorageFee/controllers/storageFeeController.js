@@ -19,6 +19,14 @@ class StorageFeeConfigurationController {
     }
   }
 
+  async execute(req, res) {
+    try {
+      const data = await storageFeeConfigurationService.executeStorageFees();
+      res.status(201).json(data);
+    } catch (error) {
+      res.status(400).json({ error: error.message });
+    }
+  }
   async getAll(req, res) {
     try {
       const {page, pageSize} = req.query;
