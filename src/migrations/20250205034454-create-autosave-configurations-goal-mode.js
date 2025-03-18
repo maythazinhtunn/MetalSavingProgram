@@ -76,7 +76,7 @@ module.exports = {
         field: 'wallet_id', // Updated field name to lowercase and snake_case
       },
       onUpdate: 'CASCADE',
-      onDelete: 'CASCADE',
+      onDelete: 'SET NULL',
     });
 
     // Add foreign key constraint for destination_wallet_id referencing wallets table
@@ -88,7 +88,7 @@ module.exports = {
         field: 'wallet_id',
       },
       onUpdate: 'CASCADE',
-      onDelete: 'CASCADE',
+      onDelete: 'SET NULL',
     });
 
     // Add foreign key constraint for gsc_id referencing users table

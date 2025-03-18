@@ -1,4 +1,5 @@
 const { Wallet, Auto_Save_User } = require('../../../models');
+const { con } = require('../../LivePrice/liveprice');
 
 class WalletRepository {
   async createWallet(data) {
@@ -88,8 +89,18 @@ class WalletRepository {
       throw error;
     }
   }
-  async getWalletByUserId(userId){
-    return await Wallet.findAll( {where : { gsc_id: userId }, raw: true });
+  async getWalletByUserId(userId, filters = {}) {
+    // Construct the query conditions
+    const query = { gsc_id: userId, ...filters };
+    const result = await Wallet.findAll({ where: query });
+    return result;
+  }
+
+  async getOneWalletByUserId(userId, filters = {}) {
+    // Construct the query conditions
+    const query = { gsc_id: userId, ...filters };
+    const result = await Wallet.findOne({ where: query });
+    return result;
   }
 
   async deleteWallet(walletId) {

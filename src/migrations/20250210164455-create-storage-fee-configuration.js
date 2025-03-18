@@ -13,6 +13,15 @@ module.exports = {
         type: Sequelize.STRING(20),
         allowNull: false,
       },
+      fees_collected_at: {
+        type: Sequelize.DATE,
+        allowNull: true,
+      },
+      total_fees_due: {
+        type: Sequelize.DECIMAL(15, 5),
+        allowNull: true,
+        defaultValue: 0.0,
+      },
       rate: {
         type: Sequelize.DECIMAL(15, 5),
         allowNull: false,
@@ -45,7 +54,7 @@ module.exports = {
         field: 'wallet_id', // Primary key in the referenced table
       },
       onUpdate: 'CASCADE',
-      onDelete: 'CASCADE',
+      onDelete: 'SET NULL',
     });
 
     // Add foreign key constraint for source_wallet_id referencing wallets table

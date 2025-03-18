@@ -60,7 +60,7 @@ module.exports = {
         field: 'gsc_id', // Primary key in the referenced table
       },
       onUpdate: 'CASCADE',
-      onDelete: 'CASCADE',
+      onDelete: 'SET NULL',
     });
 
     // Add foreign key constraint for wallet_id referencing wallets table
@@ -72,7 +72,7 @@ module.exports = {
         field: 'wallet_id', // Primary key in the referenced table
       },
       onUpdate: 'CASCADE',
-      onDelete: 'CASCADE',
+      onDelete: 'SET NULL',
     });
   },
 

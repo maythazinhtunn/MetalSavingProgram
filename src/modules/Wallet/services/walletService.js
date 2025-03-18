@@ -1,19 +1,47 @@
 const walletRepository = require('../repositories/walletRepository');
 const TransactionService = require('../../Transactions/services/transactionService');
-// const UserServices = require("../../User/services/userServices");
+const storageFeeServices = require('../../StorageFee/services/storageFeeServices')
+
+const walletService = require('../../Wallet/services/walletService');
+const { con } = require('../../LivePrice/liveprice');
 
 class WalletService {
   async createWallet(data) {
-
     try {
-      return await walletRepository.createWallet(data);
+      // Create wallet
+      const wallet = await walletRepository.createWallet(data);
+
+      // Check if storage fee is needed
+      if (data.unit === "XAU" || data.unit === "XAG" || data.unit === "XPT") {
+        // Retrieve the USD wallet for this user
+        console.log(data)
+        console.log("WalletService",data.gsc_id)
+        const source_wallet = await this.getOneWalletByUserId(data.gsc_id, { wallet_name: "USD_Wallet" });
+
+        if (!source_wallet) {
+          throw new Error(`Source wallet (USD_Wallet) not found for user ${data.gsc_id}`);
+        }
+
+        // Prepare data for storage fee creation
+        const storageFeeData = {
+          wallet_id: wallet.wallet_id,
+          source_wallet_id: source_wallet.wallet_id,
+          rate: 0.025
+        };
+
+        // Create the storage fee configuration
+        const storage_fee = await storageFeeServices.createStorageFeeConfiguration(storageFeeData);
+        console.log("Storage Fee Created:", storage_fee);
+      }
+
+      return wallet; // Return created wallet
     } catch (error) {
       if (error.name === 'SequelizeUniqueConstraintError') {
         console.error(`Wallet creation failed: Wallet ID must be unique`);
         throw new Error('Wallet creation failed due to duplicate Wallet_ID');
       } else {
         console.error("Wallet creation error:", error);
-        throw error;  // Rethrow other errors
+        throw error;
       }
     }
   }
@@ -122,11 +150,24 @@ class WalletService {
     return users;
 
   }
+  async getOneWalletByUserId(userId, filters = {}) {
+    console.log("filters received in walletService:", filters);
 
-  getWalletByUserId(userId) {
-    return walletRepository.getWalletByUserId(userId);
+    const wallet = await walletRepository.getOneWalletByUserId(userId, filters);
+
+    console.log("walletService response:", wallet);
+    return wallet;
   }
 
+
+  async getWalletByUserId(userId, filters = {}) {
+    console.log("filters received in walletService:", filters);
+
+    const wallet = await walletRepository.getWalletByUserId(userId, filters);
+
+    console.log("walletService response:", wallet);
+    return wallet;
+  }
 
   generateWalletId() {
     const timestamp = Date.now().toString(36).slice(-6); // Shortened base36 timestamp

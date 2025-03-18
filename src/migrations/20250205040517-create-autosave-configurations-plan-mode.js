@@ -88,7 +88,7 @@ module.exports = {
         field: 'wallet_id',
       },
       onUpdate: 'CASCADE',
-      onDelete: 'CASCADE',
+      onDelete: 'SET NULL',
     });
 
     // Add foreign key constraint for gsc_id referencing users table

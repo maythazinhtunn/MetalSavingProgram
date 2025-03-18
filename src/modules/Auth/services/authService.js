@@ -1,6 +1,7 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const authRepository = require('../repositories/authRepository')
+const walletService = require('../../Wallet/services/walletService')
 const { sendOTP } = require(__dirname +"/nodeMailer.js");
 
 
@@ -44,6 +45,42 @@ class AuthService {
         return { message: "OTP verified successfully", user };
     };
     
+    // Creates wallets for the user
+    createWalletsForUser = async (gsc_id, transaction) => {
+        const walletTypes = [
+            { name: "USD_Wallet", unit: "USD" },
+            { name: "SGD_Wallet", unit: "SGD" },
+            { name: "MYR_Wallet", unit: "MYR" },
+            { name: "XAU_Wallet", unit: "XAU" },
+            { name: "XAG_Wallet", unit: "XAG" },
+            { name: "XPT_Wallet", unit: "XPT" }
+        ];
+
+        let wallets = [];
+        for (const walletType of walletTypes) {
+            const date = new Date();
+            const walletData = {
+                gsc_id: gsc_id,
+                wallet_name: walletType.name,
+                unit: walletType.unit,
+                balance: 0.00,
+                created_at: date,
+                updated_at: date,
+                update_admin_id: null,
+                wallet_status: "inactive",
+                kyc_status: "pending"
+            };
+
+            try {
+                const wallet = await walletService.createWallet(walletData, { transaction });
+                wallets.push(wallet); // Store created wallet
+            } catch (error) {
+                throw new Error(`Wallet creation failed for ${walletType.name}: ${error.message}`);
+            }
+        }
+        return wallets;
+    };
+
     verifyLogInOTP = async (email, otp) => {
         const user = await authRepository.findUserByEmail(email);
         if (!user) throw new Error("User not found");

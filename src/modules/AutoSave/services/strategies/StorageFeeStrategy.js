@@ -42,7 +42,8 @@ class StorageFeeStrategy {
         
             // Convert storage wallet balance to USD using live price
             const storageWalletBalanceUSD = storageWalletBalance * this.priceData[exchangeRateKey];
-        
+            console.log(`Storage Fee For storageWalletBalanceUSD: ${storageWalletBalanceUSD}`);
+
             // Determine total days in the current year (leap year check)
             const totalDaysInYear = moment().isLeapYear() ? 366 : 365;
         

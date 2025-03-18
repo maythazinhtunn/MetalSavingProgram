@@ -21,6 +21,15 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.STRING(20),
         allowNull: false,
       },
+      fees_collected_at: {
+        type: DataTypes.DATE,
+        allowNull: true,
+      },
+      total_fees_due: {
+        type: DataTypes.DECIMAL(15, 5),
+        allowNull: false,
+        defaultValue: 0.0,
+      },
       rate: {
         type: DataTypes.DECIMAL(15, 5),
         allowNull: false,

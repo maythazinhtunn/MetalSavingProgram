@@ -2,7 +2,7 @@ const MetalType = Object.freeze({
     DEPOSIT: "deposit",
     SAVEMETAL: "savemetal",
     CREATE: "create",
-    STORAGEFEE: "storagefee"
+    STORAGEFEECOLLECT: "storagefeecollect"
 });
 
 module.exports = MetalType;
