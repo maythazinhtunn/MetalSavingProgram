@@ -143,9 +143,9 @@ class SaveMetalStrategy {
                 await transactionService.createTransactionForAutoSave(
                     destination_wallet_id,
                     userDestWallet == null ? '0' : userDestWallet.gsc_id,
-                    Target_Unit,
+                    "AutoSave",
                     dailySaveAmountOz,
-                    Source_Unit,
+                    Target_Unit,
                     'DR'
                 );
 
@@ -153,9 +153,9 @@ class SaveMetalStrategy {
                 await transactionService.createTransactionForAutoSave(
                     source_wallet_id,
                     userDestWallet == null ? '0' : userSourceWallet.gsc_id,
-                    Target_Unit,
+                    "AutoSave",
                     dailySaveAmount,
-                    Source_Unit,
+                    Target_Unit,
                     'CR'
                 );  
 

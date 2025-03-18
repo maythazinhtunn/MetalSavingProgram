@@ -30,7 +30,7 @@ class WalletService {
         };
 
         // Create the storage fee configuration
-        const storage_fee = await storageFeeServices.createStorageFeeConfiguration(storageFeeData);
+        const storage_fee = await storageFeeServices.createStorageFees(storageFeeData);
         console.log("Storage Fee Created:", storage_fee);
       }
 
@@ -87,7 +87,9 @@ class WalletService {
 
   async walletToWalletTransfer(fromWalletId, toWalletId, Unit, Balance) {
     if (Balance <= 0) {
-        throw new Error('Amount must be greater than zero.');
+        // throw new Error('Amount must be greater than zero.');
+        console.log("Amount must be greater than zero.")
+        return 
     }
     const fromWallet = await walletRepository.getWalletById(fromWalletId);
     const toWallet = await walletRepository.getWalletById(toWalletId);

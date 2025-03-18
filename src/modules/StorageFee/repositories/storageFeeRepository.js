@@ -28,25 +28,32 @@ class StorageFeeConfigurationRepository {
     };
   }
 
-  async findByPk(walletId, unit) { //need to find unit from wallet table
+  async findByPk(walletId) { //need to find unit from wallet table
     return await Storage_Fee_Configuration.findOne({
       where: { wallet_id: walletId}, 
     });
   }
 
-  async update(walletId, unit, data) {
-    const [updated] = await Storage_Fee_Configuration.update(data, {
-      where: { wallet_id: walletId},
+  async findOne(filters) {
+    return await Storage_Fee_Configuration.findOne({
+      where: filters, 
     });
+}
+
+  async update(filters, data) {
+    const [updated] = await Storage_Fee_Configuration.update(data, {
+      where: filters,
+    });
+
     if (updated) {
-      return await this.findByPk(walletId, unit);
+      return await Storage_Fee_Configuration.findOne({ where: filters });
     }
     return null;
   }
 
-  async delete(walletId, unit) {
+  async delete(filters) {
     return await Storage_Fee_Configuration.destroy({
-      where: { wallet_id: walletId},
+      where: filters ,
     });
   }
 }

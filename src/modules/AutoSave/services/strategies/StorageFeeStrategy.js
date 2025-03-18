@@ -2,6 +2,8 @@ const { Storage_Fee_Configuration } = require('../../../../models');
 const transactionService = require("../../../Transactions/services/transactionService");
 const walletService = require("../../../Wallet/services/walletService");
 const livePrice = require("../../../LivePrice/liveprice");
+const storageFeeServices = require("../../../StorageFee/services/storageFeeServices")
+
 const moment = require("moment"); 
 class StorageFeeStrategy {
 
@@ -42,42 +44,42 @@ class StorageFeeStrategy {
         
             // Convert storage wallet balance to USD using live price
             const storageWalletBalanceUSD = storageWalletBalance * this.priceData[exchangeRateKey];
-            console.log(`Storage Fee For storageWalletBalanceUSD: ${storageWalletBalanceUSD}`);
+            console.log(`Storage Fee For Wallet with USD: ${storageWalletBalanceUSD}`);
 
             // Determine total days in the current year (leap year check)
             const totalDaysInYear = moment().isLeapYear() ? 366 : 365;
         
             // Calculate daily storage fees
-            const dailyStorageFee = storageWalletBalanceUSD / totalDaysInYear;
+            let dailyStorageFee = storageWalletBalanceUSD / totalDaysInYear;
             
             // Log calculated daily storage fee
-            console.log(`Daily Storage Fee: ${dailyStorageFee.toFixed(2)} USD`);
+            console.log(`Daily Storage Fee: ${dailyStorageFee.toFixed(5)} USD`);
 
             // Number of Days in this month 
-            const noOfDays = this.countDaysForLastMonth();
+            // const noOfDays = this.countDaysForLastMonth();
 
             // StorageFeeChargesForMonth
-            const storageFeesForLastMonth = noOfDays * dailyStorageFee
+            // const storageFeesForLastMonth = noOfDays * dailyStorageFee
 
-            console.log(`Storage Fee For Last Month: ${storageFeesForLastMonth}`);
+            // console.log(`Storage Fee For Last Month: ${storageFeesForLastMonth}`);
 
             // Calculate Storage fees from  source wallet
             const sourceWalletUnit = sourceWallet.unit
             
-            let storageFeesForLastMonthSource = storageFeesForLastMonth
+            // let storageFeesForLastMonthSource = storageFeesForLastMonth
 
             if ( sourceWalletUnit === "SGD" ){
 
-                storageFeesForLastMonthSource = storageFeesForLastMonth * this.priceData[exchangeRateKey]
+                dailyStorageFee = dailyStorageFee * this.priceData[exchangeRateKey]
 
             } else if (sourceWalletUnit === "XAU" || sourceWalletUnit === "XAG" || sourceWalletUnit === "XPT"){
                 
-                storageFeesForLastMonthSource = storageFeesForLastMonth * this.priceData[`${sourceWalletUnit}USD.GSW]`]
+                dailyStorageFee = dailyStorageFee * this.priceData[`${sourceWalletUnit}USD.GSW]`]
             
             } 
             else if (sourceWalletUnit === "USD"){
-                
-                storageFeesForLastMonthSource = storageFeesForLastMonthSource
+                                
+                dailyStorageFee = dailyStorageFee
             
             }else {
                 console.error(`Error: Exchange rate for ${sourceWalletUnit} not found.`);
@@ -86,38 +88,66 @@ class StorageFeeStrategy {
 
             const primaryWalletTargetUnit = await walletService.getPrimaryWallet(`${sourceWalletUnit}_Wallet`);
 
-            // wallet transfer from user to admin
-            await walletService.walletToWalletTransfer(
-                sourceWallet.wallet_id,
-                primaryWalletTargetUnit.wallet_id,
-                sourceWalletUnit,
-                storageFeesForLastMonthSource
-            );
+            await this.processStorageFee(sourceWallet, primaryWalletTargetUnit, sourceWalletUnit, dailyStorageFee, storageFee);
 
-            // transaction for user
-            await transactionService.createTransactionForAutoSave(
-                sourceWallet.wallet_id,
-                sourceWallet.gsc_id,
-                primaryWalletTargetUnit.unit,
-                storageFeesForLastMonthSource,
-                sourceWallet.unit,
-                'CR'
-            );
 
-            // transaction for admin
-            await transactionService.createTransactionForAutoSave(
-                primaryWalletTargetUnit.wallet_id,
-                primaryWalletTargetUnit.gsc_id,
-                sourceWallet.unit,
-                storageFeesForLastMonthSource,
-                primaryWalletTargetUnit.unit,
-                'DR'
-            );
+            // if (dailyStorageFee > 0){
+            //     // wallet transfer from user to admin
+            //     await walletService.walletToWalletTransfer(
+            //         sourceWallet.wallet_id,
+            //         primaryWalletTargetUnit.wallet_id,
+            //         sourceWalletUnit,
+            //         dailyStorageFee
+            //     );
+            //     // transaction for user
+            //     await transactionService.createTransactionForAutoSave(
+            //         sourceWallet.wallet_id,
+            //         sourceWallet.gsc_id,
+            //         "StorageFees_",
+            //         dailyStorageFee,
+            //         sourceWallet.wallet_id,
+            //         'CR'
+            //     );
+
+            //     // transaction for admin
+            //     await transactionService.createTransactionForAutoSave(
+            //         primaryWalletTargetUnit.wallet_id,
+            //         primaryWalletTargetUnit.gsc_id,
+            //         "StorageFees_",
+            //         dailyStorageFee,
+            //         primaryWalletTargetUnit.wallet_id,
+            //         'DR'
+            // );
+
+            // try {
+            //     let total_fees_due = parseFloat(storageFee.total_fees_due) + parseFloat(dailyStorageFee);
+            //     total_fees_due = parseFloat(total_fees_due.toFixed(5));  // Ensure precision before update
+            
+            //     const update_data = { total_fees_due };
+                
+            //     // Dynamic filter condition
+            //     const filters = { wallet_id: storageFee.wallet_id };
+            
+            //     console.log("Updating Storage Fees with:", { filters, update_data });
+            
+            //     const storageFeeUpdate = await storageFeeServices.updateStorageFee(filters, update_data);
+                
+            //     if (!storageFeeUpdate) {
+            //         console.error("Failed to update storage fees:", filters, update_data);
+            //     } else {
+            //         console.log("StorageFeeUpdateResult:", storageFeeUpdate);
+            //     }
+            // } catch (error) {
+            //     console.error("Error updating storage fees:", error);
+            // }
+            // }
+
 
         }
         
     }
-
+    
+    
     async updatePrimary() {
         try {
             const primaryWallet = await walletService.getPrimaryWallet();
@@ -159,6 +189,7 @@ class StorageFeeStrategy {
         return 1;
     }
     
+    
     countDaysForLastMonth() {
         const now = new Date();
         const year = now.getFullYear();
@@ -176,6 +207,75 @@ class StorageFeeStrategy {
 
     async get10AmPrices() {
         return await livePrice.readDataFromFile();
+    }
+
+    async processStorageFee(sourceWallet, primaryWalletTargetUnit, sourceWalletUnit, dailyStorageFee, storageFee) {
+        if (dailyStorageFee <= 0) return;
+    
+        try {
+            await this.performWalletTransfer(sourceWallet, primaryWalletTargetUnit, sourceWalletUnit, dailyStorageFee);
+            await this.recordTransactions(sourceWallet, primaryWalletTargetUnit, dailyStorageFee);
+            await this.updateStorageFees(storageFee, dailyStorageFee);
+        } catch (error) {
+            console.error("Error processing storage fee:", error);
+        }
+    }
+    
+    // Function to handle wallet-to-wallet transfer
+    async performWalletTransfer(sourceWallet, primaryWalletTargetUnit, sourceWalletUnit, dailyStorageFee) {
+        await walletService.walletToWalletTransfer(
+            sourceWallet.wallet_id,
+            primaryWalletTargetUnit.wallet_id,
+            sourceWalletUnit,
+            dailyStorageFee
+        );
+    }
+    
+    // Function to record transactions for user and admin
+    async recordTransactions(sourceWallet, primaryWalletTargetUnit, dailyStorageFee) {
+        const transactions = [
+            {
+                wallet_id: sourceWallet.wallet_id,
+                gsc_id: sourceWallet.gsc_id,
+                description: "StorageFees",
+                amount: dailyStorageFee,
+                reference_wallet_id: sourceWallet.wallet_id,
+                type: 'CR',
+            },
+            {
+                wallet_id: primaryWalletTargetUnit.wallet_id,
+                gsc_id: primaryWalletTargetUnit.gsc_id,
+                description: "StorageFees",
+                amount: dailyStorageFee,
+                reference_wallet_id: primaryWalletTargetUnit.wallet_id,
+                type: 'DR',
+            }
+        ];
+    
+        for (const txn of transactions) {
+            await transactionService.createTransactionForAutoSave(
+                txn.wallet_id, txn.gsc_id, txn.description, txn.amount, txn.reference_wallet_id, txn.type
+            );
+        }
+    }
+    
+    // Function to update storage fees
+    async updateStorageFees(storageFee, dailyStorageFee) {
+        let total_fees_due = parseFloat(storageFee.total_fees_due) + parseFloat(dailyStorageFee);
+        total_fees_due = parseFloat(total_fees_due.toFixed(5));  // Ensure precision
+    
+        const update_data = { total_fees_due };
+        const filters = { wallet_id: storageFee.wallet_id };
+    
+        console.log("Updating Storage Fees with:", { filters, update_data });
+    
+        const storageFeeUpdate = await storageFeeServices.updateStorageFee(filters, update_data);
+        
+        if (!storageFeeUpdate) {
+            console.error("Failed to update storage fees:", filters, update_data);
+        } else {
+            console.log("StorageFeeUpdateResult:", storageFeeUpdate);
+        }
     }
 }
 

@@ -46,6 +46,8 @@ class AutoSaveProcessor {
         const DepositStrategy = require("./strategies/DepositStrategy");
         const SaveMetalStrategy = require("./strategies/SaveMetalStrategy");
         const StorageFeeStrategy = require("./strategies/StorageFeeStrategy");
+        const StorageFeeExecuteStrategy = require("./strategies/StorageFeeExecuteStrategy");
+
 
         switch (type) {
             case AutoSaveType.CREATE:
@@ -54,9 +56,12 @@ class AutoSaveProcessor {
                 return new DepositStrategy();
             case AutoSaveType.SAVEMETAL:
                 return new SaveMetalStrategy();
-            case AutoSaveType.STORAGEFEE:
+            case AutoSaveType.STORAGE_COLLECT:
                 console.log("Create Strategry")
                 return new StorageFeeStrategy();
+            case AutoSaveType.STORAGE_EXECUTE:
+                console.log("Create Strategry")
+                return new StorageFeeExecuteStrategy();
             default:
                 throw new Error("Invalid");
         }

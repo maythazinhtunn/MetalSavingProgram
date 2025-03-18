@@ -3,30 +3,29 @@ const AutoSaveProcessor = require('../../AutoSave/services/AutoSave');
 const AutoSaveType = require('../../AutoSave/services/AutoSaveType');
 
 class StorageFeeConfigurationService {
-  async createStorageFeeConfiguration(data) {
+  async createStorageFees(data) {
     return await storageFeeConfigurationRepository.create(data);
   }
 
-  async getAllStorageFeeConfigurations(page, pageSize) {
+  async getAllStorageFees(page, pageSize) {
     return await storageFeeConfigurationRepository.findAll(page, pageSize);
   }
 
-  async getStorageFeeConfigurationById(walletId, unit) {
-    return await storageFeeConfigurationRepository.findByPk(walletId, unit);
+  async getStorageFee(filters) {
+    return await storageFeeConfigurationRepository.findOne(filters);
   }
 
-  async updateStorageFeeConfiguration(walletId, unit, data) {
-    return await storageFeeConfigurationRepository.update(walletId, unit, data);
+  async updateStorageFee(filters, data) {
+    return await storageFeeConfigurationRepository.update(filters, data);
+}
+
+  async deleteStorageFee(filters) {
+    return await storageFeeConfigurationRepository.delete(filters);
   }
 
-  async deleteStorageFeeConfiguration(walletId, unit) {
-    return await storageFeeConfigurationRepository.delete(walletId, unit);
-  }
-
-  async collectStorageFeesConfiguration(data) {
+  async collectStorageFees(data) {
     try {
-      console.log("SF",AutoSaveType.STORAGEFEE)
-      new AutoSaveProcessor(AutoSaveProcessor.createStrategy(AutoSaveType.STORAGEFEE)).process(data);;
+      new AutoSaveProcessor(AutoSaveProcessor.createStrategy(AutoSaveType.STORAGE_COLLECT)).process(data);;
       return true;
   
     } catch (error) {

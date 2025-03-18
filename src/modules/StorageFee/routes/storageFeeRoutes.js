@@ -9,8 +9,8 @@ router.use(authMiddleware)
 router.post('/', storageFeeConfigurationController.create);
 router.post('/storage-fees/collect', storageFeeConfigurationController.collect); // collected storage fees
 router.get('/', storageFeeConfigurationController.getAll);
-router.get('/:walletId/:unit', storageFeeConfigurationController.getById);
-router.put('/:walletId/:unit', storageFeeConfigurationController.update);
-router.delete('/:walletId/:unit', storageFeeConfigurationController.delete);
+router.get('/:wallet_id', storageFeeConfigurationController.getOne);
+router.put('/:wallet_id', storageFeeConfigurationController.update);
+router.delete('/:wallet_id', storageFeeConfigurationController.delete);
 
 module.exports = router;
