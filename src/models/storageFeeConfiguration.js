@@ -6,7 +6,10 @@ module.exports = (sequelize, DataTypes) => {
     static associate(models) {
       // Define associations here
       Storage_Fee_Configuration.belongsTo(models.Wallet, {
+        targetKey: 'wallet_id',
         foreignKey: 'wallet_id',
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL', 
       });
     }
   }

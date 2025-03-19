@@ -4,11 +4,22 @@ const createAutoSaveGoalMode = async (req, res) => {
   try {
     const data = req.body;
     data.mode = 'goal';
+
     let value = await autoSaveService.createAutoSave(data);
-    res.status(200).json({ result: true, message: "sucessfully create auto save"});
+
+    if (!value) {
+      return res.status(400).json({ result: false, message: "Failed to create AutoSave Goal Mode." });
+    }
+
+    res.status(200).json({ result: true, message: "Successfully created AutoSave Goal Mode." });
+
   } catch (error) {
-    res.status(500).json({ error: error});
-    throw new Error(`Error creating AutoSave: ${error.message}`);
+    console.error("Controller Error:", error.message);
+    res.status(500).json({
+      result: false,
+      message: "Error creating AutoSave Goal Mode",
+      error: error.message
+    });
   }
 };
 
@@ -16,11 +27,21 @@ const createAutoSavePlanMode = async (req, res) => {
   try {
     const data = req.body;
     data.mode = 'plan';
+
     let value = await autoSaveService.createAutoSave(data);
-    res.status(200).json({result: true, message: "Successfully created AutoSave."});
+    if (!value) {
+      return res.status(400).json({ result: false, message: "Failed to create AutoSave Plan Mode." });
+    }
+
+    res.status(200).json({ result: true, message: "Successfully created AutoSave Plan Mode." });
+
   } catch (error) {
-    res.status(500).json({ error: error});
-    throw new Error(`Error creating AutoSave: ${error.message}`);
+    console.error("Controller Error:", error.message);
+    res.status(500).json({
+      result: false,
+      message: "Error creating AutoSave Plan Mode",
+      error: error.message
+    });
   }
 };
 

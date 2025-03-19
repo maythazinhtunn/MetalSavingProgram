@@ -27,7 +27,7 @@ class AutoSaveProcessor {
     process(data = {}) {
         if(this.strategy) {
             console.log("process", this.strategy)
-            this.strategy.execute(data);
+            return this.strategy.execute(data);
         }else {
             console.log('No strategy set');
             return 'No strategy set';

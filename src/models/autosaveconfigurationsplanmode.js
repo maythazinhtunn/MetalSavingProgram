@@ -6,20 +6,26 @@ module.exports = (sequelize, DataTypes) => {
     static associate(models) {
       // Association with Wallet (source wallet)
       AutosaveConfigurationsPlanMode.belongsTo(models.Wallet, {
+        targetKey: 'wallet_id',
         foreignKey: 'source_wallet_id',
-        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL', 
       });
 
       // Association with Wallet (destination wallet)
       AutosaveConfigurationsPlanMode.belongsTo(models.Wallet, {
+        targetKey: 'wallet_id',
         foreignKey: 'destination_wallet_id',
-        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL', 
       });
 
       // Association with User (gsc_id)
       AutosaveConfigurationsPlanMode.belongsTo(models.Auto_Save_User, {
+        targetKey: 'gsc_id',
         foreignKey: 'gsc_id',
-        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL', 
       });
     }
   }

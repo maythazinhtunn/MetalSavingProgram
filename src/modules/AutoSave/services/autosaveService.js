@@ -3,14 +3,14 @@ const AutoSaveProcessor = require('./AutoSave');
 const AutoSaveType = require('./AutoSaveType');
 const AutoSaveRepository = require('../repositories/autoSaveRepository')
 
-const createAutoSave = (data) => {
-  try {
-    data.remaining_frequency = data.remaining_frequency  ?? data.frequency;
-    let result = new AutoSaveProcessor(AutoSaveProcessor.createStrategy(AutoSaveType.CREATE)).process(data);
-    return result;
 
+const createAutoSave = async (data) => {
+  try {
+    data.remaining_frequency = data.remaining_frequency ?? data.frequency;
+    return await new AutoSaveProcessor(AutoSaveProcessor.createStrategy(AutoSaveType.CREATE)).process(data);
   } catch (error) {
-    throw new Error(`Error creating AutoSave: ${error.message}`);
+    console.error("Service Error:", error.message);
+    throw error; // Ensure the error is propagated to the controller
   }
 };
 

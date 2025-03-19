@@ -5,18 +5,24 @@ module.exports = (sequelize, DataTypes) => {
   class AutosaveConfigurationsGoalMode extends Model {
     static associate(models) {
       AutosaveConfigurationsGoalMode.belongsTo(models.Wallet, {
+        targetKey: 'wallet_id',
         foreignKey: 'source_wallet_id',
-        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL', 
       });
 
       AutosaveConfigurationsGoalMode.belongsTo(models.Wallet, {
+        targetKey: 'wallet_id',
         foreignKey: 'destination_wallet_id',
-        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL', 
       });
 
       AutosaveConfigurationsGoalMode.belongsTo(models.Auto_Save_User, {
+        targetKey: 'gsc_id',
         foreignKey: 'gsc_id',
-        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL', 
       });
     }
   }

@@ -5,13 +5,17 @@ module.exports = (sequelize, DataTypes) => {
   class Transaction extends Model {
     static associate(models) {
       Transaction.belongsTo(models.Wallet, {
-        foreignKey: "wallet_id",
-        onDelete: "CASCADE",
+        targetKey: 'wallet_id',
+        foreignKey: 'wallet_id',
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL', 
       });
 
       Transaction.belongsTo(models.Auto_Save_User, {
+        targetKey: 'gsc_id',
         foreignKey: 'gsc_id',
-        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL', 
       });
     }
   }

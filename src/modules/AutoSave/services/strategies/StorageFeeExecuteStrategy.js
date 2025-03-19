@@ -4,6 +4,7 @@ const walletService = require("../../../Wallet/services/walletService");
 const livePrice = require("../../../LivePrice/liveprice");
 const storageFeeServices = require("../../../StorageFee/services/storageFeeServices")
 const moment = require("moment"); 
+const { DATE } = require('sequelize');
 class StorageFeeExecuteStrategy {
 
     constructor() {
@@ -110,7 +111,10 @@ class StorageFeeExecuteStrategy {
     // Update the storage fee record to reset total_fees_due to 0
 
     async updateStorageFees(storageFee) {
-        const update_data = { total_fees_due: 0 };
+        const update_data = { 
+            total_fees_due: 0 , 
+            fees_collected_at: new Date() 
+        };
         const filters = { wallet_id: storageFee.wallet_id };
     
         console.log("Updating Storage Fees with:", { filters, update_data });
