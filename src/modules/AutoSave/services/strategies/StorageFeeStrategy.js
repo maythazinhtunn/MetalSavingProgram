@@ -3,6 +3,7 @@ const transactionService = require("../../../Transactions/services/transactionSe
 const traderId = require("../../../Transactions/services/tradeIdService")
 const walletService = require("../../../Wallet/services/walletService");
 const livePrice = require("../../../LivePrice/liveprice");
+const askPriceService = require("../../../AskPrice/services/askPriceService")
 const storageFeeServices = require("../../../StorageFee/services/storageFeeServices")
 
 const moment = require("moment"); 
@@ -10,7 +11,6 @@ class StorageFeeStrategy {
 
     constructor() {
         this.priceData = null; // Initialize price as null
-        console.log("inside constructor")
     }
 
     async execute(data) {
@@ -29,7 +29,9 @@ class StorageFeeStrategy {
             }
         
             // Fetch live metal prices
-            this.priceData  = await livePrice.readDataFromFile();
+            // this.priceData  = await livePrice.readDataFromFile();
+            this.priceData  = await askPriceService.transformPriceData();
+
             console.log("Live Price Data:", JSON.stringify(this.priceData , null, 2));
         
             // Retrieve wallet balance and unit

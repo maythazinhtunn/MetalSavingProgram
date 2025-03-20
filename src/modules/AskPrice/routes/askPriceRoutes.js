@@ -9,5 +9,6 @@ router.get('/:metal/latest', askPriceController.getLatest);
 router.get('/:id', askPriceController.getOne);
 router.put('/:id', askPriceController.update);
 router.delete('/:id', askPriceController.delete);
+router.get('/', askPriceController.getLatestForAll);
 
 module.exports = router;

@@ -1,6 +1,7 @@
 const walletService = require("../../../Wallet/services/walletService");
 const transactionService = require("../../../Transactions/services/transactionService");
 const tradeIdService = require("../../../Transactions/services/tradeIdService")
+const askPriceService = require("../../../AskPrice/services/askPriceService")
 const { getAllAvailablePlanAutoSaves, getAllAvailableGoalAutoSaves, updateTotalCollectFreq } = require("../../repositories/autoSaveRepository");
 const livePrice = require("../../../LivePrice/liveprice");
 const { or, and } = require("sequelize");
@@ -21,7 +22,8 @@ class SaveMetalStrategy {
 
             // Fetch prices once and cache them
             // this.price = await this.get10AmPrices();
-            this.price = await livePrice.readDataFromFile()
+            // this.price = await livePrice.readDataFromFile()
+            this.price = await askPriceService.transformPriceData()
             console.log("This price:", JSON.stringify(this.price, null, 2));
 
             // Get available plans and goals

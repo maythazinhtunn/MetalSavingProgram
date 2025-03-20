@@ -44,8 +44,19 @@ class AskPriceController {
     } catch (error) {
         return res.status(400).json({ error: error.message });
     }
-}
+  }
+  async getLatestForAll(req, res) {
+    try {
+      const latestPrices = await askPriceService.getLatestForAll();
+      
+      if (!latestPrices) return res.status(404).json({ error: "No records found" });
 
+      return res.status(200).json(latestPrices);
+    } catch (error) {
+      return res.status(400).json({ error: error.message });
+    }
+  }
+  
   async update(req, res) {
     try {
       const { metal, id } = req.params;

@@ -32,6 +32,20 @@ class AskPriceRepository {
     });
   }
 
+  async getLatestForAll() {
+    const metals = ['XAU', 'XAG', 'XPT'];
+    const latestPrices = {};
+
+    for (const metal of metals) {
+      const model = this.getModel(metal);
+      latestPrices[metal] = await model.findOne({
+        order: [['created_at', 'DESC']]
+      });
+    }
+
+    return latestPrices;
+  }
+  
   async update(metal, id, data) {
     const model = this.getModel(metal);
     const askPrice = await model.findByPk(id);
