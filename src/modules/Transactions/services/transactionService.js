@@ -1,5 +1,6 @@
 const transactionRepository = require("../repositories/transactionRepository");
 const { v4: uuidv4 } = require('uuid');
+const tradeIdService = require("../../Transactions/services/tradeIdService")
 const path = require('path');
 const fs = require('fs');
 const { Json } = require("sequelize/lib/utils");
@@ -43,28 +44,44 @@ class TransactionService {
     return await transactionRepository.getTransactionByWalletIdAndUserId(walletId, userId);
   }
 
-  async createTransactionForAutoSave(wallet_id, user_id, target_unit, amount, source_unit, DR_CR){
+  async createTransactionForAutoSave(wallet_id, user_id, target_unit, amount, source_unit, DR_CR) {
+    let tradeId = await tradeIdService.getTradeID("AUT");  // Get trade ID from tradeIdService
 
-    let tradeId = await this.getTradeID();
     const transactionData = {
       transaction_id: this.genTransactionID(),
-      trade_id : tradeId,
+      trade_id: tradeId,
       timestamp: new Date(),
       gsc_id: user_id,
       wallet_id: wallet_id,
       dr_cr: DR_CR,
       amount: amount,
-      ref: `${target_unit}/${source_unit}`
-    }
+      ref: `${target_unit}/${source_unit}`,
+    };
 
     await this.createTransaction(transactionData);
-
     return true;
   }
 
+  async createTransactionForStorageFee(wallet_id, user_id, target_unit, amount, source_unit, DR_CR) {
+    let tradeId = await tradeIdService.getTradeID("STR");  // Get STR trade ID
+
+    const transactionData = {
+      transaction_id: this.genTransactionID(),
+      trade_id: tradeId,
+      timestamp: new Date(),
+      gsc_id: user_id,
+      wallet_id: wallet_id,
+      dr_cr: DR_CR,
+      amount: amount,
+      ref: `${target_unit}/${source_unit}`,
+    };
+
+    await this.createTransaction(transactionData);
+    return true;
+  }
 
   async createTransactionForWtoW(source_wallet_id, target_wallet_id, source_unit,target_unit, amount, user_id){
-    let tradeId = await this.getTradeID();
+    let tradeId = await tradeIdService.getTradeID("WTW");  // Get WTW trade ID
 
     //transaction for cr
     const transactionDataForCr = {
@@ -94,7 +111,7 @@ class TransactionService {
       this.createTransaction(transactionDataForDr)
     ]);
 
-    await this.updateTradeID();
+    await tradeIdService.updateTradeID("WTW");
     return true;
   }
 
@@ -186,10 +203,18 @@ class TransactionService {
       return newTradeId;
   }
 
-  async getTradeID() {
-      const traderIdPath = path.join(__dirname, 'traderid.txt');
-      const traderId = fs.readFileSync(traderIdPath, 'utf8').trim();
-      return traderId;
+  async getTradeID(type="AUT") {
+      if (type == "AUT"){
+        const traderIdPath = path.join(__dirname, 'traderid.txt');
+        const traderId = fs.readFileSync(traderIdPath, 'utf8').trim();
+        return traderId;
+      }
+      if (type == "STR"){
+        const traderIdPath = path.join(__dirname, 'strtraderid.txt');
+        const traderId = fs.readFileSync(traderIdPath, 'utf8').trim();
+        return traderId;
+      }
+    return
   }
 }
 

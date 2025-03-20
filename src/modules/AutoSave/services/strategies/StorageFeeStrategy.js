@@ -1,5 +1,6 @@
 const { Storage_Fee_Configuration } = require('../../../../models');
 const transactionService = require("../../../Transactions/services/transactionService");
+const traderId = require("../../../Transactions/services/tradeIdService")
 const walletService = require("../../../Wallet/services/walletService");
 const livePrice = require("../../../LivePrice/liveprice");
 const storageFeeServices = require("../../../StorageFee/services/storageFeeServices")
@@ -33,7 +34,7 @@ class StorageFeeStrategy {
         
             // Retrieve wallet balance and unit
             const storageWalletBalance = storageFeeWallet.balance;
-            const metalUnit = storageFeeWallet.unit; // Example: "GOLD"
+            const metalUnit = storageFeeWallet.unit; 
             const exchangeRateKey = `${metalUnit}USD.GSW`; // Construct exchange key
         
             // Ensure the exchange rate exists in price data
@@ -42,8 +43,10 @@ class StorageFeeStrategy {
                 continue;
             }
         
+            console.log(`Storage Fee For Wallet : ${storageWalletBalance}`);
+
             // Convert storage wallet balance to USD using live price
-            const storageWalletBalanceUSD = storageWalletBalance * this.priceData[exchangeRateKey];
+            const storageWalletBalanceUSD = storageWalletBalance  * storageFee.rate * this.priceData[exchangeRateKey].toFixed(5);
             console.log(`Storage Fee For Wallet with USD: ${storageWalletBalanceUSD}`);
 
             // Determine total days in the current year (leap year check)
@@ -114,7 +117,8 @@ class StorageFeeStrategy {
                 );
             }
 
-            await transactionService.updateTradeID();
+            await traderId.updateTradeID("STR");
+
         } catch (error) {
             console.error("Error updating primary wallet:", error);
         }

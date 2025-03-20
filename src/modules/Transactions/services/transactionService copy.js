@@ -1,0 +1,223 @@
+const transactionRepository = require("../repositories/transactionRepository");
+const { v4: uuidv4 } = require('uuid');
+const path = require('path');
+const fs = require('fs');
+const { Json } = require("sequelize/lib/utils");
+
+
+
+class TransactionService {
+  async createTransaction(data) {
+    return await transactionRepository.create(data);
+  }
+
+  async getTransactionById(transactionId) {
+    return await transactionRepository.findById(transactionId);
+  }
+
+  async getTransactionByTradeId(TradeId){
+    return await transactionRepository.findByTradeId(TradeId);
+  }
+
+  async getAllTransactionsForExcel() {
+    return await transactionRepository.findAllTransactionForExcel();
+  }
+
+  async getAllTransactions(page, pageSize) {
+    return await transactionRepository.findAll(page, pageSize);
+  }
+
+  async getTransactionByUserId(userId) {
+    return await transactionRepository.findTransactionWithUserId(userId);
+  }
+
+  async updateTransaction(transactionId, data) {
+    return await transactionRepository.update(transactionId, data);
+  }
+
+  async deleteTransaction(transactionId) {
+    return await transactionRepository.delete(transactionId);
+  }
+
+  async getTransactionByWalletAndUser(walletId, userId) {
+    return await transactionRepository.getTransactionByWalletIdAndUserId(walletId, userId);
+  }
+
+  async createTransactionForAutoSave(wallet_id, user_id, target_unit, amount, source_unit, DR_CR){
+
+    let tradeId = await this.getTradeID();
+    const transactionData = {
+      transaction_id: this.genTransactionID(),
+      trade_id : tradeId,
+      timestamp: new Date(),
+      gsc_id: user_id,
+      wallet_id: wallet_id,
+      dr_cr: DR_CR,
+      amount: amount,
+      ref: `${target_unit}/${source_unit}`
+    }
+
+    await this.createTransaction(transactionData);
+
+    return true;
+  }
+
+  async createTransactionForStorageFee(wallet_id, user_id, target_unit, amount, source_unit, DR_CR){
+
+    let tradeId = await this.getTradeID("STR");
+    console.log("TRADEID:", tradeId)
+    const transactionData = {
+      transaction_id: this.genTransactionID(),
+      trade_id : tradeId,
+      timestamp: new Date(),
+      gsc_id: user_id,
+      wallet_id: wallet_id,
+      dr_cr: DR_CR,
+      amount: amount,
+      ref: `${target_unit}/${source_unit}`
+    }
+
+    await this.createTransaction(transactionData);
+
+    return true;
+  }
+
+  async createTransactionForWtoW(source_wallet_id, target_wallet_id, source_unit,target_unit, amount, user_id){
+    let tradeId = await this.getTradeID();
+
+    //transaction for cr
+    const transactionDataForCr = {
+      transaction_id: this.genTransactionID(),
+      trade_id : tradeId,
+      timestamp: new Date(),
+      gsc_id: user_id,
+      wallet_id: source_wallet_id,
+      dr_cr: 'CR',
+      amount: amount,
+      ref: `${target_unit}/${source_unit}`
+    }
+
+    const transactionDataForDr = {
+      transaction_id: this.genTransactionID(),
+      trade_id : tradeId,
+      timestamp: new Date(),
+      gsc_id: user_id,
+      wallet_id: target_wallet_id,
+      dr_cr: 'DR',
+      amount: amount,
+      ref: `${target_unit}/${source_unit}`
+    }
+
+    await Promise.all([
+      this.createTransaction(transactionDataForCr),
+      this.createTransaction(transactionDataForDr)
+    ]);
+
+    await this.updateTradeID();
+    return true;
+  }
+
+  genTransactionID () {
+    return uuidv4();
+  }
+
+  async generateTradeId() {
+    const latestTransaction = await transactionRepository.findLatest();
+    const match = latestTransaction['Trade_ID'].match(/AUT_\d{2}_(\d+)/);
+    let sequenceNumber = match ? parseInt(match[1], 10) + 1 : 1; 
+    const year = new Date().getFullYear().toString().slice(-2);
+    const formattedSequence = sequenceNumber.toString().padStart(7, '0');
+    return `AUT_${year}_${formattedSequence}`;
+  }
+
+  // calculate_total_amount(data) {
+  //   const totals = {};
+
+  //   data.forEach(item => {
+  //       const { unit, amount } = item;
+
+  //       const amountNumber = parseFloat(amount);
+
+  //       if (totals[unit]) {
+  //           totals[unit] += amountNumber;
+  //       } else {
+  //           totals[unit] = amountNumber;
+  //       }
+  //   });
+
+  //   for (const unit in totals) {
+  //     totals[unit] = parseFloat(totals[unit].toFixed(5));
+  //   }
+
+  //   return totals;
+  // }
+
+  async calculate_total_amount(data) {
+    const totals = { CR: {}, DR: {} };
+
+    const walletService = require('../../Wallet/services/walletService'); 
+    for (const item of data) {
+        const { wallet_id, dr_cr, amount } = item;
+        const amountNumber = parseFloat(amount);
+        // Fetch the unit from the Wallet table
+        const wallet = await walletService.getWalletById(wallet_id);
+        
+        console.log(JSON.stringify(wallet, null, 2));
+        if (!wallet || !wallet.unit) {
+            console.warn(`No wallet unit found for Wallet_ID: ${wallet_id}`);
+            continue;
+        }
+
+        const unit = wallet.unit; // Get the unit
+
+        if (dr_cr === 'CR') {
+            totals.CR[unit] = (totals.CR[unit] || 0) + amountNumber;
+        } else if (dr_cr === 'DR') {
+            totals.DR[unit] = (totals.DR[unit] || 0) + amountNumber;
+        }
+    }
+
+    // Round to 5 decimal places
+    for (const type in totals) {
+        for (const unit in totals[type]) {
+            totals[type][unit] = parseFloat(totals[type][unit].toFixed(5));
+        }
+    }
+
+    return totals;
+}
+
+  async updateTradeID(){
+      let traderId = await this.getTradeID();
+      const match = traderId.match(/AUT_\d{2}_(\d+)/);
+      if (!match) {
+        throw new Error('Invalid Trade_ID format in traderid.txt');
+      }
+
+      const sequenceNumber = parseInt(match[1], 10) + 1;
+      const year = new Date().getFullYear().toString().slice(-2); // Get last 2 digits of the year
+      const formattedSequence = sequenceNumber.toString().padStart(7, '0'); // Pad with leading zeros
+
+      const newTradeId = `AUT_${year}_${formattedSequence}`;
+      const traderIdPath = path.join(__dirname, 'traderid.txt');
+      fs.writeFileSync(traderIdPath, newTradeId);
+
+      return newTradeId;
+  }
+
+  async getTradeID(type="AUT") {
+      if (type == "AUT"){
+        const traderIdPath = path.join(__dirname, 'traderid.txt');
+        const traderId = fs.readFileSync(traderIdPath, 'utf8').trim();
+        return traderId;
+      }
+      if (type == "STR"){
+        const traderIdPath = path.join(__dirname, 'strtraderid.txt');
+        const traderId = fs.readFileSync(traderIdPath, 'utf8').trim();
+        return traderId;
+      }
+    return
+  }
+}
+
+module.exports = new TransactionService();

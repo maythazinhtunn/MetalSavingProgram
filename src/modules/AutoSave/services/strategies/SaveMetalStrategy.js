@@ -1,5 +1,6 @@
 const walletService = require("../../../Wallet/services/walletService");
 const transactionService = require("../../../Transactions/services/transactionService");
+const tradeIdService = require("../../../Transactions/services/tradeIdService")
 const { getAllAvailablePlanAutoSaves, getAllAvailableGoalAutoSaves, updateTotalCollectFreq } = require("../../repositories/autoSaveRepository");
 const livePrice = require("../../../LivePrice/liveprice");
 const { or, and } = require("sequelize");
@@ -55,7 +56,7 @@ class SaveMetalStrategy {
     async updatePrimary() {
     try {
         // const primaryWallet = await walletService.getPrimaryWallet();
-        const tradeId = await transactionService.getTradeID();
+        const tradeId = await tradeIdService.getTradeID();
         const transactions = await transactionService.getTransactionByTradeId(tradeId);
         const amounts = await transactionService.calculate_total_amount(transactions);
 
@@ -84,7 +85,7 @@ class SaveMetalStrategy {
             );
         }
 
-        await transactionService.updateTradeID();
+        await tradeIdService.updateTradeID("AUT");
     } catch (error) {
         console.error("Error updating primary wallet:", error);
     }
@@ -109,7 +110,6 @@ class SaveMetalStrategy {
             let dailySaveAmount = source_amount / frequency;
             let dailySaveAmountUSD = 0
 
-            console.log("DailySaveAmount"+dailySaveAmount )
 
             if (Source_Unit === 'SGD') {
                 dailySaveAmountUSD = dailySaveAmount / this.price["USDSGD.GS"]; 

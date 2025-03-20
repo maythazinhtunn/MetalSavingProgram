@@ -3,8 +3,7 @@ const transactionService = require("../../../Transactions/services/transactionSe
 const walletService = require("../../../Wallet/services/walletService");
 const livePrice = require("../../../LivePrice/liveprice");
 const storageFeeServices = require("../../../StorageFee/services/storageFeeServices")
-const moment = require("moment"); 
-const { DATE } = require('sequelize');
+const tradeIdService = require("../../../Transactions/services/tradeIdService")
 class StorageFeeExecuteStrategy {
 
     constructor() {
@@ -89,7 +88,7 @@ class StorageFeeExecuteStrategy {
     // Handle transactions for user and admin
     async handleTransactions(sourceWallet, primaryWalletTargetUnit, total_fees_due) {
         await Promise.all([
-            transactionService.createTransactionForAutoSave(
+            transactionService.createTransactionForStorageFee(
                 sourceWallet.wallet_id,
                 sourceWallet.gsc_id,
                 "StorageFee",
@@ -97,14 +96,15 @@ class StorageFeeExecuteStrategy {
                 sourceWallet.wallet_id,
                 "CR"
             ),
-            transactionService.createTransactionForAutoSave(
+            transactionService.createTransactionForStorageFee(
                 primaryWalletTargetUnit.wallet_id,
                 primaryWalletTargetUnit.gsc_id,
                 "StorageFee",
                 total_fees_due,
                 primaryWalletTargetUnit.wallet_id,
                 "DR"
-            )
+            ),
+            tradeIdService.updateTradeID("STR")
         ]);
     }
     
@@ -244,7 +244,7 @@ class StorageFeeExecuteStrategy {
     async updatePrimary() {
         try {
             const primaryWallet = await walletService.getPrimaryWallet();
-            const tradeId = await transactionService.getTradeID();
+            const tradeId = await tradeIdService.getTradeID();
             const transactions = await transactionService.getTransactionByTradeId(tradeId);
             const amounts = transactionService.calculate_total_amount(transactions);
 

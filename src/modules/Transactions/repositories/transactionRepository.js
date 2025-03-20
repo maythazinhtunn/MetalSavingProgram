@@ -1,5 +1,5 @@
 const { Transaction } = require('../../../models');
-
+const { Op } = require("sequelize"); 
 class TransactionRepository {
   async create(transactionData) {
     return await Transaction.create(transactionData);
@@ -59,6 +59,16 @@ class TransactionRepository {
 
   async getTransactionByWalletIdAndUserId(walletId, userId) {
     return await Transaction.findAll({ where: { gsc_id: userId, wallet_id: walletId } });
+  }
+
+  async findLatestTradeID(type = "AUT") {
+    return await Transaction.findOne({
+      where: {
+        trade_id: { [Op.like]: `${type}_%` }, // Finds the latest AUT or STR trade ID
+      },
+      order: [["trade_id", "DESC"]],
+      attributes: ["trade_id"],
+    });
   }
 
   async findLatest(){
