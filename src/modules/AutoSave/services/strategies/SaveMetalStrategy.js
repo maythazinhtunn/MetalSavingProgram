@@ -2,6 +2,7 @@ const walletService = require("../../../Wallet/services/walletService");
 const transactionService = require("../../../Transactions/services/transactionService");
 const tradeIdService = require("../../../Transactions/services/tradeIdService")
 const askPriceService = require("../../../AskPrice/services/askPriceService")
+const liveExchangeRateService = require("../../../LiveExchangeRate/services/liveExchangeRateService")
 const { getAllAvailablePlanAutoSaves, getAllAvailableGoalAutoSaves, updateTotalCollectFreq } = require("../../repositories/autoSaveRepository");
 const livePrice = require("../../../LivePrice/liveprice");
 const { or, and } = require("sequelize");
@@ -23,7 +24,8 @@ class SaveMetalStrategy {
             // Fetch prices once and cache them
             // this.price = await this.get10AmPrices();
             // this.price = await livePrice.readDataFromFile()
-            this.price = await askPriceService.transformPriceData()
+            // this.price = await askPriceService.transformPriceData()
+            this.price = await liveExchangeRateService.transformExchangeRates()
             console.log("This price:", JSON.stringify(this.price, null, 2));
 
             // Get available plans and goals
@@ -95,7 +97,6 @@ class SaveMetalStrategy {
 
     async saveMetalPlan(autoSave) {
         try {
-
             const { plan_id, source_wallet_id, source_amount, destination_wallet_id, frequency, remaining_frequency, total_collect , status} = autoSave;
             const userSourceWallet = await walletService.getWalletById(source_wallet_id);
             const userDestWallet = await walletService.getWalletById(destination_wallet_id);
@@ -119,7 +120,7 @@ class SaveMetalStrategy {
             else{
                 dailySaveAmountUSD = dailySaveAmount
             }
-            console.log("dailySaveAmount"+dailySaveAmountUSD )
+            console.log("dailySaveAmount:"+dailySaveAmountUSD )
 
             // Convert to target unit (XAU, XAG, XPT)
             const dailySaveAmountOz = this.convertToTargetUnit(dailySaveAmountUSD, Target_Unit);
@@ -173,7 +174,9 @@ class SaveMetalStrategy {
                 // Update the database
                 await updateTotalCollectFreq(plan_id, updatedFrequency, updatedTotalCollect, updatedStatus);
             }
-            
+            else{
+                console.error("Error saving metal plan:", error);
+            }
     
         } catch (error) {
             console.error("Error saving metal plan:", error);
@@ -201,14 +204,16 @@ class SaveMetalStrategy {
                 dailySaveAmountUSD = dailySaveAmountOz * this.price[target_metal_concat];
             }
             
-            let dailySaveAmount = dailySaveAmountUSD;
+            let dailySaveAmount = 0;
             if (Source_Unit === "XAU" || Source_Unit === "XAG" || Source_Unit === "XPT") {
                 const source_metal_concat = `${Source_Unit}USD.GSW`;
                 dailySaveAmount = dailySaveAmountUSD / this.price[source_metal_concat];
 
             } else if (Source_Unit === "SGD") { 
                 dailySaveAmount = dailySaveAmountUSD * this.price["USDSGD.GS"];
-            } else {
+            }  else if (Source_Unit === "USD") { 
+                dailySaveAmount = dailySaveAmountUSD
+            }else {
                 throw new Error(`Unsupported Source_Unit: ${Source_Unit}`);
             }
             

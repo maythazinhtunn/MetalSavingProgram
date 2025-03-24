@@ -4,7 +4,8 @@ const transactionRoutes = require('../modules/Transactions/routes/transactionRou
 const userRoutes = require('../modules/AutoSaveUser/routes/userRouters');
 const storageFeeRoutes = require('../modules/StorageFee/routes/storageFeeRoutes');
 const authRoutes = require('../modules/Auth/routers/authRoute')
-const askPriceRoutes = require('../modules/AskPrice/routes/askPriceRoutes');
+const ExchangeRateRoutes = require('../modules/ExchangeRate/routes/liveExchangeRateRoutes');
+
 
 module.exports = function (app) {
     app.use('/api/auth', authRoutes)
@@ -13,7 +14,7 @@ module.exports = function (app) {
     app.use('/api/transactions', transactionRoutes);
     app.use('/api/user', userRoutes);
     app.use('/api/storagefee', storageFeeRoutes);
-    app.use('/api/askprice', askPriceRoutes);
+    app.use('/api/live-exchange-rates', ExchangeRateRoutes);
 
     
 }

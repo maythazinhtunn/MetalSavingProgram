@@ -4,6 +4,7 @@ const traderId = require("../../../Transactions/services/tradeIdService")
 const walletService = require("../../../Wallet/services/walletService");
 const livePrice = require("../../../LivePrice/liveprice");
 const askPriceService = require("../../../AskPrice/services/askPriceService")
+const liveExchangeRateService = require("../../../LiveExchangeRate/services/liveExchangeRateService")
 const storageFeeServices = require("../../../StorageFee/services/storageFeeServices")
 
 const moment = require("moment"); 
@@ -30,7 +31,7 @@ class StorageFeeStrategy {
         
             // Fetch live metal prices
             // this.priceData  = await livePrice.readDataFromFile();
-            this.priceData  = await askPriceService.transformPriceData();
+            this.priceData  = await liveExchangeRateService.transformExchangeRates();
 
             console.log("Live Price Data:", JSON.stringify(this.priceData , null, 2));
         
