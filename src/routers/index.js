@@ -14,7 +14,7 @@ module.exports = function (app) {
     app.use('/api/transactions', transactionRoutes);
     app.use('/api/user', userRoutes);
     app.use('/api/storagefee', storageFeeRoutes);
-    app.use('/api/live-exchange-rates', ExchangeRateRoutes);
+    app.use('/api/exchange-rates', ExchangeRateRoutes);
 
     
 }

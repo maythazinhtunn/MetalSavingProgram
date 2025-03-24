@@ -58,7 +58,7 @@ class ExchangeRateRepository {
       ],
       where: sequelize.literal(`(asset_from, asset_to, created_at) IN (
         SELECT asset_from, asset_to, MAX(created_at)
-        FROM live_exchange_rates
+        FROM exchange_rates_10am
         GROUP BY asset_from, asset_to
       )`),
       order: [['created_at', 'DESC']] // Order by the latest created_at

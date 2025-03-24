@@ -1,8 +1,8 @@
 const walletService = require("../../../Wallet/services/walletService");
 const transactionService = require("../../../Transactions/services/transactionService");
 const tradeIdService = require("../../../Transactions/services/tradeIdService")
-const askPriceService = require("../../../AskPrice/services/askPriceService")
-const liveExchangeRateService = require("../../../LiveExchangeRate/services/liveExchangeRateService")
+// const askPriceService = require("../../../AskPrice/services/askPriceService")
+const ExchangeRateService = require("../../../ExchangeRate/services/ExchangeRateService")
 const { getAllAvailablePlanAutoSaves, getAllAvailableGoalAutoSaves, updateTotalCollectFreq } = require("../../repositories/autoSaveRepository");
 const livePrice = require("../../../LivePrice/liveprice");
 const { or, and } = require("sequelize");
@@ -25,7 +25,7 @@ class SaveMetalStrategy {
             // this.price = await this.get10AmPrices();
             // this.price = await livePrice.readDataFromFile()
             // this.price = await askPriceService.transformPriceData()
-            this.price = await liveExchangeRateService.transformExchangeRates()
+            this.price = await ExchangeRateService.transformExchangeRates()
             console.log("This price:", JSON.stringify(this.price, null, 2));
 
             // Get available plans and goals

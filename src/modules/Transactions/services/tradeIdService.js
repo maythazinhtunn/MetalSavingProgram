@@ -57,7 +57,7 @@ async function updateTradeID(type = "AUT") {
 
   const sequenceNumber = parseInt(match[2], 10) + 1;
   const year = new Date().getFullYear().toString().slice(-2); // Get last 2 digits of the year
-  const formattedSequence = sequenceNumber.toString().padStart(7, '0');
+  const formattedSequence = sequenceNumber.toString().padStart(10, '0');
 
   const newTradeId = `${type}_${year}_${formattedSequence}`;
 

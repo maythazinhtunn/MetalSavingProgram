@@ -9,5 +9,5 @@ router.post('/', ExchangeRateController.createExchangeRate);
 router.put('/:id', ExchangeRateController.updateExchangeRate);
 router.delete('/:id', ExchangeRateController.deleteExchangeRate);
 router.get('/assets', ExchangeRateController.getAllByAssetFromUnit);
-router.get('/latest_live_price', ExchangeRateController.getLatestForAll);
+router.get('/10am-price', ExchangeRateController.getLatestForAll);
 module.exports = router;
