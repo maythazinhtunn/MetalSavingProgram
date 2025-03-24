@@ -4,7 +4,7 @@ const transactionRoutes = require('../modules/Transactions/routes/transactionRou
 const userRoutes = require('../modules/AutoSaveUser/routes/userRouters');
 const storageFeeRoutes = require('../modules/StorageFee/routes/storageFeeRoutes');
 const authRoutes = require('../modules/Auth/routers/authRoute')
-const ExchangeRateRoutes = require('../modules/ExchangeRate/routes/liveExchangeRateRoutes');
+const ExchangeRateRoutes = require('../modules/ExchangeRate/routes/ExchangeRateRoutes');
 
 
 module.exports = function (app) {
