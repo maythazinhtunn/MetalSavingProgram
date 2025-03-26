@@ -3,7 +3,7 @@
 module.exports = {
   up: async (queryInterface, Sequelize) => {
     await queryInterface.createTable('exchange_rates_10am', {
-      id: {
+      exchange_rate_id: {
         type: Sequelize.INTEGER,
         primaryKey: true,
         autoIncrement: true,

@@ -16,7 +16,7 @@ module.exports = (sequelize, DataTypes) => {
 
   ExchangeRate10am.init(
     {
-      id: {
+      exchange_rate_id: {
         type: DataTypes.INTEGER,
         primaryKey: true,
         autoIncrement: true,

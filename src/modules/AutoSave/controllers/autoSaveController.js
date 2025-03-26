@@ -4,13 +4,10 @@ const createAutoSaveGoalMode = async (req, res) => {
   try {
     const data = req.body;
     data.mode = 'goal';
-
     let value = await autoSaveService.createAutoSave(data);
-
     if (!value) {
       return res.status(400).json({ result: false, message: "Failed to create AutoSave Goal Mode." });
     }
-
     res.status(200).json({ result: true, message: "Successfully created AutoSave Goal Mode." });
 
   } catch (error) {
@@ -120,6 +117,23 @@ const readAllAutoSaves = async (req, res) => {
   }
 };
 
+const revertAutoSave = async (req, res) => {
+try {
+    const transactions = req.body.transactions;
+
+    if (!Array.isArray(transactions) || transactions.length === 0) {
+      return res.status(400).json({ error: 'Invalid transactions list' });
+    }
+
+    const result = await autoSaveService.revertAutoSave(transactions);
+    res.status(200).json({ success: true, data: result });
+
+  } catch (error) {
+    console.error(`Error reverting autosave transactions: ${error.message}`);
+    res.status(500).json({ error: error.message });
+  }
+};
+
 const buyAutoSaveMetal = async (req, res) => {
   try {
     let value = autoSaveService.buyAutoSaveMetal();
@@ -193,6 +207,7 @@ module.exports = {
   getAllAutoSavePlanMode,
   readAllAutoSaves,
   buyAutoSaveMetal,
+  revertAutoSave,
   getAutoSavePlanModeById,
   getAutoSaveGoalModeById,
   getAllAutoSaveGoalModeByWalletId,

@@ -3,7 +3,6 @@ const transactionService = require("../../../Transactions/services/transactionSe
 const traderId = require("../../../Transactions/services/tradeIdService")
 const walletService = require("../../../Wallet/services/walletService");
 const livePrice = require("../../../LivePrice/liveprice");
-// const askPriceService = require("../../../AskPrice/services/askPriceService")
 const ExchangeRateService = require("../../../ExchangeRate/services/ExchangeRateService")
 const storageFeeServices = require("../../../StorageFee/services/storageFeeServices")
 
@@ -12,6 +11,8 @@ class StorageFeeStrategy {
 
     constructor() {
         this.priceData = null; // Initialize price as null
+        this.sourceWalletExRate = null;
+        this.sourceWalletExRateID = null;
     }
 
     async execute(data) {
@@ -33,23 +34,23 @@ class StorageFeeStrategy {
             // this.priceData  = await livePrice.readDataFromFile();
             this.priceData  = await ExchangeRateService.transformExchangeRates();
 
-            console.log("Live Price Data:", JSON.stringify(this.priceData , null, 2));
+            console.log("10AM Price Data:", JSON.stringify(this.priceData , null, 2));
         
             // Retrieve wallet balance and unit
             const storageWalletBalance = storageFeeWallet.balance;
             const metalUnit = storageFeeWallet.unit; 
-            const exchangeRateKey = `${metalUnit}USD.GSW`; // Construct exchange key
+            const exchangeKey = `${metalUnit}USD`; // Construct exchange key
         
             // Ensure the exchange rate exists in price data
-            if (!this.priceData [exchangeRateKey]) {
-                console.error(`Error: Exchange rate for ${exchangeRateKey} not found.`);
+            if (!this.priceData || !this.priceData[exchangeKey].ask_price) {
+                console.error(`Error: Exchange rate for ${exchangeKey} not found.`);
                 continue;
             }
         
             console.log(`Storage Fee For Wallet : ${storageWalletBalance}`);
 
-            // Convert storage wallet balance to USD using live price
-            const storageWalletBalanceUSD = storageWalletBalance  * storageFee.rate * this.priceData[exchangeRateKey].toFixed(5);
+            // Convert storage wallet balance to USD using 10AM price
+            const storageWalletBalanceUSD = storageWalletBalance  * storageFee.rate * this.priceData[exchangeKey].ask_price;
             console.log(`Storage Fee For Wallet with USD: ${storageWalletBalanceUSD}`);
 
             // Determine total days in the current year (leap year check)
@@ -74,20 +75,22 @@ class StorageFeeStrategy {
             
             // let storageFeesForLastMonthSource = storageFeesForLastMonth
 
-            if ( sourceWalletUnit === "SGD" ){
-
-                dailyStorageFee = dailyStorageFee * this.priceData[exchangeRateKey]
+            if ( sourceWalletUnit === "SGD" || sourceWalletUnit === "MYR"){
+                this.sourceWalletExRateID = this.priceData[`USD${sourceWalletUnit}`].exchange_rate_id
+                this.sourceWalletExRate = this.priceData[`USD${sourceWalletUnit}`].ask_price;
+                dailyStorageFee = dailyStorageFee * this.sourceWalletExRate 
 
             } else if (sourceWalletUnit === "XAU" || sourceWalletUnit === "XAG" || sourceWalletUnit === "XPT"){
-                
-                dailyStorageFee = dailyStorageFee * this.priceData[`${sourceWalletUnit}USD.GSW]`]
+                this.sourceWalletExRateID = this.priceData[`${sourceWalletUnit}USD`].exchange_rate_id
+                this.sourceWalletExRate = this.priceData[`${sourceWalletUnit}USD`].ask_price
+                dailyStorageFee = dailyStorageFee * this.this.sourceWalletExRate
             
-            } 
-            else if (sourceWalletUnit === "USD"){
-                                
+            } else if (sourceWalletUnit === "USD"){
+                this.sourceWalletExRateID = this.priceData[exchangeKey].exchange_rate_id
+                this.sourceWalletExRate = this.priceData[exchangeKey].ask_price
                 dailyStorageFee = dailyStorageFee
             
-            }else {
+            } else {
                 console.error(`Error: Exchange rate for ${sourceWalletUnit} not found.`);
                 continue;
             }
@@ -101,34 +104,6 @@ class StorageFeeStrategy {
     }
     
     
-    async updatePrimary() {
-        try {
-            const primaryWallet = await walletService.getPrimaryWallet();
-            const tradeId = await transactionService.getTradeID();
-            const transactions = await transactionService.getTransactionByTradeId(tradeId);
-            const amounts = transactionService.calculate_total_amount(transactions);
-
-            for (const [unit, amount] of Object.entries(amounts)) {
-
-                await transactionService.createTransactionForAutoSave(
-                    primaryWallet.Wallet_ID,
-                    1,
-                    unit,
-                    amount,
-                    'SGD',
-                    'DR'
-                );
-            }
-
-            await traderId.updateTradeID("STR");
-
-        } catch (error) {
-            console.error("Error updating primary wallet:", error);
-        }
-    }
-
-
-
     async getAllStorageFees() {
         return await Storage_Fee_Configuration.findAll({
             raw: true,
@@ -208,7 +183,7 @@ class StorageFeeStrategy {
         ];
     
         for (const txn of transactions) {
-            await transactionService.createTransactionForAutoSave(
+            await transactionService.createTransactionForStorageFee(
                 txn.wallet_id, txn.gsc_id, txn.description, txn.amount, txn.reference_wallet_id, txn.type
             );
         }
@@ -218,14 +193,29 @@ class StorageFeeStrategy {
     async updateStorageFees(storageFee, dailyStorageFee) {
         let total_fees_due = parseFloat(storageFee.total_fees_due) + parseFloat(dailyStorageFee);
         total_fees_due = parseFloat(total_fees_due.toFixed(5));  // Ensure precision
-    
-        const update_data = { total_fees_due };
+
+        const storage_cache_entry = {
+            exchange_rate_id: this.sourceWalletExRateID,
+            exchange_rate_price: this.sourceWalletExRate,
+            storage_fee: parseFloat(dailyStorageFee).toFixed(5),
+            date: new Date()  // Correct date handling
+        };
+
+        // If storage_cache is an array, append new entry instead of overwriting
+        const existingCache = storageFee.storage_cache || [];  // Ensure it's an array
+        const updatedCache = [...existingCache, storage_cache_entry];
+
+        // Include storage_cache in update
+        const update_data = { 
+            total_fees_due, 
+            storage_cache: updatedCache 
+        };
+
         const filters = { wallet_id: storageFee.wallet_id };
-    
-        console.log("Updating Storage Fees with:", { filters, update_data });
-    
+
+        // Perform update operation
         const storageFeeUpdate = await storageFeeServices.updateStorageFee(filters, update_data);
-        
+
         if (!storageFeeUpdate) {
             console.error("Failed to update storage fees:", filters, update_data);
         } else {
@@ -234,9 +224,6 @@ class StorageFeeStrategy {
     }
 }
 
-
 // let s = new StorageFeeStrategy();
 // s.execute();
-
-
 module.exports = StorageFeeStrategy;

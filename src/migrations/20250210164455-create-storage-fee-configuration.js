@@ -33,6 +33,11 @@ module.exports = {
           },
         },
       },
+      storage_cache: {
+        type: Sequelize.JSON,
+        allowNull: true,
+        defaultValue: [],
+      },
       created_at: {
         type: Sequelize.DATE,
         allowNull: false,

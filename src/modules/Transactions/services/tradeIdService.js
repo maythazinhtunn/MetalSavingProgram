@@ -29,7 +29,7 @@ async function generateTradeId(type) {
     throw new Error(`Trade ID not found for type: ${type}`);
   }
 
-  const match = currentTradeId.match(/(AUT|WTW|STR)_\d{2}_(\d+)/);
+  const match = currentTradeId.match(/(AUT|WTW|STR|REV)_\d{2}_(\d+)/);
   if (!match) {
     throw new Error(`Invalid Trade_ID format in ${type} tradeids.json`);
   }
@@ -50,7 +50,7 @@ async function updateTradeID(type = "AUT") {
     throw new Error(`Trade ID not found for type: ${type}`);
   }
 
-  const match = currentTradeId.match(/(AUT|WTW|STR)_\d{2}_(\d+)/);
+  const match = currentTradeId.match(/(AUT|WTW|STR|REV)_\d{2}_(\d+)/);
   if (!match) {
     throw new Error(`Invalid Trade_ID format in tradeids.json`);
   }

@@ -8,6 +8,7 @@ router.use(authMiddleware)
 router.post('/createAutoSaveGoalMode', autoSaveController.createAutoSaveGoalMode);
 router.post('/createAutoSavePlanMode', autoSaveController.createAutoSavePlanMode);
 router.post('/saveMetal', autoSaveController.buyAutoSaveMetal)
+router.post('/revertAutoSave', autoSaveController.revertAutoSave);
 router.get('/getAllAutoSaveGoalMode', autoSaveController.getAllAutoSaveGoalMode);
 router.get('/getAllAutoSavePlanMode', autoSaveController.getAllAutoSavePlanMode);
 router.get('/getAllAutoSaveGoalModeById/:id', autoSaveController.getAutoSaveGoalModeById);

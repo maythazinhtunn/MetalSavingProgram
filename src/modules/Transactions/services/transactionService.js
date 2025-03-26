@@ -44,7 +44,14 @@ class TransactionService {
     return await transactionRepository.getTransactionByWalletIdAndUserId(walletId, userId);
   }
 
-  async createTransactionForAutoSave(wallet_id, user_id, target_unit, amount, source_unit, DR_CR) {
+  async createTransactionForAutoSave(
+    wallet_id, 
+    user_id, 
+    target_unit, 
+    amount, 
+    source_unit, 
+    DR_CR,
+    auto_save_id) {
     let tradeId = await tradeIdService.getTradeID("AUT");  // Get trade ID from tradeIdService
 
     const transactionData = {
@@ -55,12 +62,44 @@ class TransactionService {
       wallet_id: wallet_id,
       dr_cr: DR_CR,
       amount: amount,
-      ref: `${target_unit}/${source_unit}`,
+      // ref: `${target_unit}/${source_unit}`,
+      ref: auto_save_id,
+
     };
 
     await this.createTransaction(transactionData);
     return true;
   }
+
+  async createTransactionForRev(wallet_id, user_id, amount, dr_cr, trade_id) {
+    try {
+      let tradeId = await tradeIdService.getTradeID("REV");  // Get trade ID from tradeIdService
+  
+      const transactionData = {
+        transaction_id: this.genTransactionID(),
+        trade_id: tradeId,
+        timestamp: new Date(),
+        gsc_id: user_id,
+        wallet_id: wallet_id,
+        dr_cr: dr_cr,
+        amount: amount,
+        ref: `REV_${trade_id}`,
+      };
+  
+      // Create the transaction
+      const result = await this.createTransaction(transactionData);
+  
+      if (result) {
+        return { success: true, message: "Transaction reverted successfully" };
+      } else {
+        return { success: false, message: "Failed to revert transaction" };
+      }
+    } catch (error) {
+      console.error("Error reverting transaction:", error);
+      return { success: false, message: `Error: ${error.message}` };
+    }
+  }
+  
 
   async createTransactionForStorageFee(wallet_id, user_id, target_unit, amount, source_unit, DR_CR) {
     let tradeId = await tradeIdService.getTradeID("STR");  // Get STR trade ID

@@ -44,6 +44,11 @@ module.exports = (sequelize, DataTypes) => {
           },
         },
       },
+      storage_cache: {
+        type: DataTypes.JSON,  // JSON data type
+        allowNull: true,
+        defaultValue: [],  // Default to an empty array
+      },
     },
     {
       sequelize,

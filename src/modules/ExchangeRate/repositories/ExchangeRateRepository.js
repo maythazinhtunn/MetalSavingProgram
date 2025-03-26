@@ -8,8 +8,8 @@ class ExchangeRateRepository {
   }
 
   // Get an exchange rate by its ID
-  async getExchangeRateById(id) {
-    return await ExchangeRate10am.findByPk(id);
+  async getExchangeRateById(exchange_rate_id) {
+    return await ExchangeRate10am.findByPk(exchange_rate_id);
   }
 
   // Create a new exchange rate
@@ -18,8 +18,8 @@ class ExchangeRateRepository {
   }
 
   // Update an exchange rate
-  async updateExchangeRate(id, data) {
-    const rate = await ExchangeRate10am.findByPk(id);
+  async updateExchangeRate(exchange_rate_id, data) {
+    const rate = await ExchangeRate10am.findByPk(exchange_rate_id);
     if (rate) {
       return await rate.update(data);
     }
@@ -27,8 +27,8 @@ class ExchangeRateRepository {
   }
 
   // Delete an exchange rate
-  async deleteExchangeRate(id) {
-    const rate = await ExchangeRate10am.findByPk(id);
+  async deleteExchangeRate(exchange_rate_id) {
+    const rate = await ExchangeRate10am.findByPk(exchange_rate_id);
     if (rate) {
       await rate.destroy(); // Ensure destroy is awaited
       return true;
@@ -47,6 +47,7 @@ class ExchangeRateRepository {
   async getLatestForAll() {
     return await ExchangeRate10am.findAll({
       attributes: [
+        'exchange_rate_id',
         'asset_from',
         'asset_to',
         'bid_price',

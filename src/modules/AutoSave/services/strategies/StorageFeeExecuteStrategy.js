@@ -111,8 +111,9 @@ class StorageFeeExecuteStrategy {
 
     async updateStorageFees(storageFee) {
         const update_data = { 
-            total_fees_due: 0 , 
-            fees_collected_at: new Date() 
+            total_fees_due: 0, 
+            storage_cache: [],
+            fees_collected_at: new Date().toISOString()
         };
         const filters = { wallet_id: storageFee.wallet_id };
     
@@ -130,33 +131,6 @@ class StorageFeeExecuteStrategy {
             console.error("Error updating storage fees:", error);
         }
     }
-
-    async updatePrimary() {
-        try {
-            const primaryWallet = await walletService.getPrimaryWallet();
-            const tradeId = await tradeIdService.getTradeID();
-            const transactions = await transactionService.getTransactionByTradeId(tradeId);
-            const amounts = transactionService.calculate_total_amount(transactions);
-
-            for (const [unit, amount] of Object.entries(amounts)) {
-
-                await transactionService.createTransactionForAutoSave(
-                    primaryWallet.Wallet_ID,
-                    1,
-                    unit,
-                    amount,
-                    'SGD',
-                    'DR'
-                );
-            }
-
-            await transactionService.updateTradeID();
-        } catch (error) {
-            console.error("Error updating primary wallet:", error);
-        }
-    }
-
-
 
     async getAllStorageFees() {
         return await Storage_Fee_Configuration.findAll({

@@ -80,8 +80,8 @@ class ExchangeRateController {
   // method to handle the request for the latest exchange rates
   async getLatestForAll(req, res) {
     try {
-      // const latestExchangeRates = await ExchangeRateService.transformExchangeRates();
-      const latestExchangeRates = await ExchangeRateService.getLatestForAll();
+      const latestExchangeRates = await ExchangeRateService.transformExchangeRates();
+      // const latestExchangeRates = await ExchangeRateService.getLatestForAll();
       
       if (!latestExchangeRates || latestExchangeRates.length === 0) {
         return res.status(404).json({ message: 'No live exchange rates found.' });
