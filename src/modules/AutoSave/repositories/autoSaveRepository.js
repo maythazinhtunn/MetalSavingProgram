@@ -67,15 +67,14 @@ const getAutoSave = async (filterParams) => {
     // Fetch the single record matching the filter
     const result = await model.findOne(whereCondition);
     
-    if (!result) {
-      throw new Error('No autosave record found matching the filters.');
+    if (result) {
+      return result;
     }
 
-    return result;
-
+    
   } catch (error) {
     console.error('Error fetching autosave record:', error);
-    throw new Error(`Error fetching autosave record: ${error.message}`);
+    // throw new Error(`Error fetching autosave record: ${error.message}`);
   }
 };
 

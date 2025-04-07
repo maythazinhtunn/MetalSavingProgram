@@ -123,6 +123,20 @@ const processRevTransaction = async (transaction) => {
       destination_wallet_id: transaction.wallet_id,
       gsc_id: transaction.gsc_id
     };
+    console.log("Fileter Params", filterParams)
+    const rollbackAutosave = await AutoSaveRepository.getAutoSave(filterParams);
+    if (rollbackAutosave) {
+      try {
+        const updateData = {
+          total_collect: rollbackAutosave.total_collect - amount,
+          remaining_frequency: parseInt(rollbackAutosave.remaining_frequency) + 1
+        };
+        console.log("ROLLBACK", transaction.ref)
+        await AutoSaveRepository.updateAutoSave(transaction.ref, updateData);
+      } catch (error) {
+        console.error(`Error updating autosave record:`, error);
+      }
+    }
 
     // Create a reverse transaction
     const oppositeDrCr = transaction.dr_cr === 'DR' ? 'CR' : 'DR';
@@ -142,19 +156,6 @@ const processRevTransaction = async (transaction) => {
   } catch (error) {
     console.error('Error processing transaction:', error);
     // throw new Error(`Error processing transaction ${transaction.id}: ${error.message}`);
-  }
-  const rollbackAutosave = await AutoSaveRepository.getAutoSave(filterParams);
-  if (rollbackAutosave) {
-    try {
-      const updateData = {
-        total_collect: rollbackAutosave.total_collect - amount,
-        remaining_frequency: parseInt(rollbackAutosave.remaining_frequency) + 1
-      };
-      console.log("ROLLBACK", transaction.ref)
-      await AutoSaveRepository.updateAutoSave(transaction.ref, updateData);
-    } catch (error) {
-      console.error(`Error updating autosave record:`, error);
-    }
   }
 
 };

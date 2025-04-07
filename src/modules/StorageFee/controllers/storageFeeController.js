@@ -27,6 +27,30 @@ class StorageFeeConfigurationController {
       res.status(400).json({ error: error.message });
     }
   }
+
+  async revertStorageFee(req, res) {
+    try {
+
+      const { wallet_id } = req.params;
+      const storageFees = req.body;
+      console.log("WalletID:", wallet_id)
+      console.log("StorageFee:", storageFees)
+  
+      if (!Array.isArray(storageFees) || storageFees.length === 0) {
+        return res.status(400).json({ error: 'Invalid storagefee list' });
+      }
+  
+      // Ensure the correct variable is passed to the service
+      const result = await storageFeeConfigurationService.revertStorageFee(wallet_id, storageFees);
+  
+      return res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      console.error(`Error reverting storage fees transactions: ${error.message}`);
+      return res.status(500).json({ error: error.message });
+    }
+  }
+  
+    
   async getAll(req, res) {
     try {
       const {page, pageSize} = req.query;
