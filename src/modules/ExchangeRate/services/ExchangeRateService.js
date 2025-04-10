@@ -41,22 +41,32 @@ class ExchangeRateService {
     const exchangeRates = await this.getLatestForAll();
 
     exchangeRates.forEach((rate) => {
-        const { asset_from, asset_to, ask_price, bid_price, metal_unit, exchange_rate_id } = rate; // Include price_id
+        const { asset_from, asset_to, ask_price, bid_price, metal_unit, exchange_rate_id, updated_at } = rate; // Include price_id
 
-        let key = `${asset_from}${asset_to}`;
+        let key = `${asset_from}/${asset_to}`;
 
+        const date = new Date(updated_at);
+        const sgtDate = new Date(date.toLocaleString("en-US", { timeZone: "Asia/Singapore" }));
+
+        // Pad with leading zeros
+        const pad = (num) => String(num).padStart(2, '0');
+        // Format as "YYYY-MM-DD HH:mm:ss"
+        const formattedSGT = `${sgtDate.getFullYear()}-${pad(sgtDate.getMonth() + 1)}-${pad(sgtDate.getDate())} ` +
+        `${pad(sgtDate.getHours())}:${pad(sgtDate.getMinutes())}:${pad(sgtDate.getSeconds())}`;
+        
         // Store both ask_price and price_id
         result[key] = {
             exchange_rate_id: exchange_rate_id,
             bid_price: parseFloat(bid_price),
             ask_price: parseFloat(ask_price),
-            metal_unit: metal_unit
+            metal_unit: metal_unit,
+            updated_at: formattedSGT
 
         };
     });
 
     return result;
-}
+  }
 
 }
 
