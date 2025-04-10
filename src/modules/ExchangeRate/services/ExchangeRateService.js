@@ -43,7 +43,7 @@ class ExchangeRateService {
     exchangeRates.forEach((rate) => {
         const { asset_from, asset_to, ask_price, bid_price, metal_unit, exchange_rate_id, updated_at } = rate; // Include price_id
 
-        let key = `${asset_from}/${asset_to}`;
+        let key = `${asset_from}${asset_to}`;
 
         const date = new Date(updated_at);
         const sgtDate = new Date(date.toLocaleString("en-US", { timeZone: "Asia/Singapore" }));
