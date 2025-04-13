@@ -2,12 +2,14 @@ const { Storage_Fee_Configuration } = require('../../../../models');
 const transactionService = require("../../../Transactions/services/transactionService");
 const walletService = require("../../../Wallet/services/walletService");
 const livePrice = require("../../../LivePrice/liveprice");
+const ExchangeRateService = require("../../../ExchangeRate/services/ExchangeRateService")
 const storageFeeServices = require("../../../StorageFee/services/storageFeeServices")
 const tradeIdService = require("../../../Transactions/services/tradeIdService")
 class StorageFeeExecuteStrategy {
 
     constructor() {
         this.priceData = null; // Initialize price as null
+        this.total_fees_due = null;
     }
 
     async execute(data) {
@@ -21,7 +23,9 @@ class StorageFeeExecuteStrategy {
                 }
     
                 console.log("Processing storage fee:", storageFee);
-    
+                
+                this.priceData  = await ExchangeRateService.transformExchangeRates();
+
                 // Retrieve wallet details
                 const [sourceWallet, storageFeeWallet] = await this.getWallets(storageFee);
     
@@ -31,24 +35,45 @@ class StorageFeeExecuteStrategy {
                 }
     
                 const total_fees_due = parseFloat(storageFee.total_fees_due);
-                const sourceWalletUnit = sourceWallet.unit;
-    
+                const sourceWalletUnit = sourceWallet.unit;             
+
+                if ( sourceWalletUnit === "SGD" || sourceWalletUnit === "MYR"){
+                    this.sourceWalletExRateID = this.priceData[`USD${sourceWalletUnit}`].exchange_rate_id
+                    this.sourceWalletExRate = this.priceData[`USD${sourceWalletUnit}`].ask_price;
+                    this.total_fees_due = total_fees_due * this.sourceWalletExRate 
+                // 
+                } else if (sourceWalletUnit === "XAU" || sourceWalletUnit === "XAG" || sourceWalletUnit === "XPT"){
+                    this.sourceWalletExRateID = this.priceData[`${sourceWalletUnit}USD`].exchange_rate_id
+                    this.sourceWalletExRate = this.priceData[`${sourceWalletUnit}USD`].ask_price
+                    this.total_fees_due = total_fees_due * this.this.sourceWalletExRate
+                // 
+                } else if (sourceWalletUnit === "USD"){
+                    this.total_fees_due = total_fees_due
+                // 
+                } else {
+                    console.error(`Error: Exchange rate for ${sourceWalletUnit} not found.`);
+                    continue;
+                }
+                // 
+
+
+
                 // Retrieve the primary wallet for the target unit
                 const primaryWalletTargetUnit = await this.getPrimaryWalletTargetUnit(sourceWalletUnit);
                     
-                await this.processStorageFeeExecute(sourceWallet, primaryWalletTargetUnit, total_fees_due , storageFee);
+                await this.processStorageFeeExecute(sourceWallet, primaryWalletTargetUnit, storageFee);
             }
         } catch (error) {
             console.error("Error executing storage fee process:", error);
         }
     }
     
-    async processStorageFeeExecute(sourceWallet, primaryWalletTargetUnit, total_fees_due, storageFee) {
-        if (total_fees_due <= 0) return;
+    async processStorageFeeExecute(sourceWallet, primaryWalletTargetUnit, storageFee) {
+        if (this.total_fees_due <= 0) return;
         
         try {
-            await this.handleWalletTransfer(sourceWallet, primaryWalletTargetUnit, total_fees_due);
-            await this.handleTransactions(sourceWallet, primaryWalletTargetUnit, total_fees_due);
+            await this.handleWalletTransfer(sourceWallet, primaryWalletTargetUnit, this.total_fees_due);
+            await this.handleTransactions(sourceWallet, primaryWalletTargetUnit, this.total_fees_due);
             await this.updateStorageFees(storageFee);
         } catch (error) {
             console.error("Error processing storage fee execute:", error);
