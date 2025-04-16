@@ -34,4 +34,7 @@ Thumbs.db
 *.swo
 
 # Type
+# local files
+tradeids.json
+traderid.txt
 

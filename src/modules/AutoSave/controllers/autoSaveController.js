@@ -109,7 +109,7 @@ const getAllAutoSavePlanModeByUserID = async (req, res) => {
 
 const readAllAutoSaves = async (req, res) => {
   try {
-    let value = await autoSaveService.readAutoSaveData();
+    let value = await autoSaveService.readAllAutoSave();
     res.status(200).json({result: true, data: value});
   } catch (error) {
     res.status(500).json({ error: error});

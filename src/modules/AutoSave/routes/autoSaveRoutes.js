@@ -13,7 +13,7 @@ router.get('/getAllAutoSaveGoalMode', autoSaveController.getAllAutoSaveGoalMode)
 router.get('/getAllAutoSavePlanMode', autoSaveController.getAllAutoSavePlanMode);
 router.get('/getAllAutoSaveGoalModeById/:id', autoSaveController.getAutoSaveGoalModeById);
 router.get('/getAllAutoSavePlanModeById/:id', autoSaveController.getAutoSavePlanModeById);
-router.get('/read', autoSaveController.readAllAutoSaves);
+router.get('/getAll', autoSaveController.readAllAutoSaves);
 router.get('/getAllAutoSaveGoalModeByWalletId/:walletid', autoSaveController.getAllAutoSaveGoalModeByWalletId);
 router.get('/getAllAutoSavePlanModeByWalletId/:walletid', autoSaveController.getAllAutoSavePlanModeByWalletId);
 router.get('/getAllAutoSaveGoalModeByUserId/:userid', autoSaveController.getAllAutoSaveGoalModeByUserID);

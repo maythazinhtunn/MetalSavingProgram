@@ -24,7 +24,7 @@ class StorageFeeConfigurationRepository {
         totalPages: Math.ceil(count / pageSize),
         currentPage: page,
         pageSize,
-        stroageFee: rows,
+        storageFee: rows,
     };
   }
 

@@ -49,6 +49,32 @@ const readAutoSaveData = (data) => {
   }
 };
 
+const readAllAutoSave = async (page, pageSize) => {
+  try {
+    const [goalData, planData] = await Promise.all([
+      getAllAutoSaveGoalMode(page, pageSize),
+      getAllAutoSavePlanMode(page, pageSize),
+    ]);
+
+    console.log("Goal Data:", goalData);
+    console.log("Plan Data:", planData);
+
+    // Read/process data
+    const processedGoals = goalData;
+    const processedPlans = planData;
+
+    return {
+      goals: processedGoals,
+      plans: processedPlans,
+    };
+
+  } catch (error) {
+    console.error("Error reading all AutoSave data:", error.message);
+    throw error;
+  }
+};
+
+
 const buyAutoSaveMetal = (data) => {
   try {
 
@@ -274,7 +300,7 @@ module.exports = {
   createAutoSave,
   getAllAutoSaveGoalMode,
   getAllAutoSavePlanMode,
-  readAutoSaveData,
+  readAllAutoSave,
   buyAutoSaveMetal,
   revertAutoSave,
   getAutoSavePlanModeById,
