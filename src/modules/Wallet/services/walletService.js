@@ -1,9 +1,10 @@
 const walletRepository = require('../repositories/walletRepository');
 const TransactionService = require('../../Transactions/services/transactionService');
 const storageFeeServices = require('../../StorageFee/services/storageFeeServices')
-
-const walletService = require('../../Wallet/services/walletService');
+const userService = require('../../AutoSaveUser/services/userServices'); 
+const authRepository = require('../../Auth/repositories/authRepository')
 const { con } = require('../../LivePrice/liveprice');
+const { sendOTP } = require('../../Auth/services/nodeMailer');
 
 class WalletService {
   async createWallet(data) {
@@ -55,6 +56,7 @@ class WalletService {
   }
 
   async getWalletById(walletId) {
+    console.log("walletID", walletId)
     return await walletRepository.getWalletById(walletId);
   }
 
@@ -71,20 +73,86 @@ class WalletService {
   }
 
   // Add funds to a wallet
-  async addFundToWallet(walletId, amount) {
-    if (amount <= 0) {
+  async addFundToWallet(walletId, data) {
+
+    if (data.amount <= 0) {
         throw new Error('Amount must be greater than zero.');
-    }
+      }
 
-    const wallet = await walletRepository.getWalletById(walletId);
-    if (!wallet) {
-        throw new Error('Wallet not found.');
-    }
+      // 1. Find source user
+      const source_user = await walletRepository.findUserByWalletId(walletId)
 
-    const updatedBalance = wallet.balance + amount;
-    return await walletRepository.updateWallet(walletId, { balance: updatedBalance });
+      const userRole = source_user.role; // safe access
+
+      console.log('User Role:', userRole);
+
+      if (userRole != "admin"){
+        throw new Error("Source wallet must be admin's wallet.");
+      }
+
+      // 2. Find source wallet
+      const source_wallet = await walletRepository.getWalletById(walletId)
+
+      if (!source_wallet) {
+        throw new Error('Source Wallet not found.');
+      }
+
+      // 3. Find destination wallet
+      const destination_wallet = await walletRepository.getWalletById(data.destination_wallet_id)
+
+      if (!destination_wallet) {
+        throw new Error('Destination Wallet not found.');
+      }
+
+      // Check wallet unit
+      if (source_wallet.unit !== destination_wallet.unit){
+        throw new Error('Wallet unit must be same.');
+      }
+      // 4. Generate OTP
+      const otp = Math.floor(1000 + Math.random() * 9000).toString();
+      
+      await userService.updateUser(source_user.gsc_id, {
+        otp,
+        otp_expires_at: Date.now() + 5 * 60 * 1000 // 5 minutes from now
+      });
+
+      // 5. Send OTP via email
+      await sendOTP(source_user.email, otp);
+
+
+      // 6. Return everything back
+      return {
+        message: "OTP sent successfully. Please verify to proceed.",
+        source_wallet,
+        destination_wallet,
+        amount: data.amount,
+        source_user: {
+          gsc_id: source_user.gsc_id,
+          username: source_user.username,
+          email: source_user.email,
+          role: source_user.role
+        }
+    }
   }
 
+  async verifyAddFundOTP (email, otp) {
+          const user = await authRepository.findUserByEmail(email);
+          if (!user) throw new Error("User not found");
+      
+          if (!user.otp || user.otp_expires_at < new Date()) {
+              throw new Error("OTP has expired or is invalid");
+          }
+      
+          if (user.otp !== otp) {
+              throw new Error("Invalid OTP");
+          }
+          user.otp = null;
+          user.otp_expires_at = null;
+          await user.save();
+      
+          return { message: "OTP verified successfully", user };
+      };
+  
   async walletToWalletTransfer(fromWalletId, toWalletId, Unit, Balance) {
     if (Balance <= 0) {
         // throw new Error('Amount must be greater than zero.');

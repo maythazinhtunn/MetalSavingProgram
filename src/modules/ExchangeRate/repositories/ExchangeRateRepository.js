@@ -1,5 +1,6 @@
 const { ExchangeRate10am, sequelize } = require('../../../models');
 const { Op, Sequelize } = require('sequelize');
+const { processBalance } = require('../../../utils/utils');
 
 class ExchangeRateRepository {
   // Get all exchange rates
@@ -14,12 +15,19 @@ class ExchangeRateRepository {
 
   // Create a new exchange rate
   async createExchangeRate(data) {
+    // if (data.asset_from === "USD" || data.asset_to === "SGD") {
+    //   const finalBalanceBid = processBalance(data.asset_from, data.bid_price);
+    //   data.bid_price = finalBalanceBid;
+    //   const finalBalanceAsk = processBalance(data.asset_from, data.ask_price);
+    //   data.ask_price = finalBalanceAsk;
+    // }
     return await ExchangeRate10am.create(data);
   }
 
   // Update an exchange rate
   async updateExchangeRate(exchange_rate_id, data) {
     const rate = await ExchangeRate10am.findByPk(exchange_rate_id);
+    
     if (rate) {
       return await rate.update(data);
     }

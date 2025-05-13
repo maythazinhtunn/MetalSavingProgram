@@ -154,6 +154,40 @@ class TransactionService {
     return true;
   }
 
+  async createTransactionForAddFundToW(source_wallet_id, target_wallet_id, amount, source_user_id, destination_user_id){
+    let tradeId = await tradeIdService.getTradeID("WTW");  // Get WTW trade ID
+    //transaction for cr
+    const transactionDataForCr = {
+      transaction_id: this.genTransactionID(),
+      trade_id : tradeId,
+      timestamp: new Date(),
+      gsc_id: source_user_id,
+      wallet_id: source_wallet_id,
+      dr_cr: 'CR',
+      amount: amount,
+      ref: 'AddFundToWallet'
+    }
+
+    const transactionDataForDr = {
+      transaction_id: this.genTransactionID(),
+      trade_id : tradeId,
+      timestamp: new Date(),
+      gsc_id: destination_user_id,
+      wallet_id: target_wallet_id,
+      dr_cr: 'DR',
+      amount: amount,
+      ref: 'AddFundToWallet'
+    }
+
+    await Promise.all([
+      this.createTransaction(transactionDataForCr),
+      this.createTransaction(transactionDataForDr)
+    ]);
+
+    await tradeIdService.updateTradeID("WTW");
+    return true;
+  }
+
   genTransactionID () {
     return uuidv4();
   }

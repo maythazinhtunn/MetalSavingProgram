@@ -1,9 +1,13 @@
 const { Wallet, Auto_Save_User } = require('../../../models');
 const { con } = require('../../LivePrice/liveprice');
+const { processBalance } = require('../../../utils/utils');
 
 class WalletRepository {
   async createWallet(data) {
-      return await Wallet.create(data);
+    const finalBalance = processBalance(data.unit, data.balance);
+    data.balance = finalBalance;
+
+    return await Wallet.create(data);
   }
 
   async getAllWalletsForExcel(){
@@ -44,18 +48,24 @@ class WalletRepository {
 
   async updateWallet(walletId, data) {
     if (!data || Object.keys(data).length === 0) {
-        throw new Error("No data provided for update.");
+      throw new Error("No data provided for update.");
     }
-
+  
     const wallet = await Wallet.findOne({ where: { wallet_id: walletId } });
-
+  
     if (!wallet) {
-        throw new Error("Wallet not found.");
+      throw new Error("Wallet not found.");
     }
-
+  
+    // 👇 Check if unit and balance exist in the incoming data
+    if (data.balance !== undefined) {
+      const finalBalance = processBalance(wallet.unit, data.balance);
+      data.balance = finalBalance;
+    }
+  
     await wallet.update(data);
     return wallet;
-}
+  }
 
   // async getPrimaryWallet(walletName){
   //   return await Wallet.findOne({ where: { Wallet_Name: walletName , GSC_ID: 'IND_00000000001'}, raw: true });
@@ -89,6 +99,38 @@ class WalletRepository {
       throw error;
     }
   }
+
+  async findUserByWalletId(walletId) {
+    try {
+      // Step 1: Find wallet by walletId
+      const wallet = await Wallet.findOne({
+        where: { wallet_id: walletId },
+        raw: true
+      });
+  
+      if (!wallet) {
+        throw new Error('Wallet not found.');
+      }
+  
+      // Step 2: Find Auto_Save_User by gsc_id from wallet
+      const user = await Auto_Save_User.findOne({
+        where: { gsc_id: wallet.gsc_id },
+        raw: true
+      });
+  
+      if (!user) {
+        throw new Error('User not found.');
+      }
+  
+      // Step 3: Return user
+      return user;
+  
+    } catch (error) {
+      console.error('Error in findUserByWalletId:', error);
+      throw error;
+    }
+  }
+  
   async getWalletByUserId(userId, filters = {}) {
     // Construct the query conditions
     const query = { gsc_id: userId, ...filters };

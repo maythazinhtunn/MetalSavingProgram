@@ -7,7 +7,7 @@ const authenticateToken = (req, res, next) => {
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     req.userId = decoded.userId;
-
+    req.userRole = decoded.role; 
     // Call next only after the token is successfully verified
     next(); 
   } catch (err) {

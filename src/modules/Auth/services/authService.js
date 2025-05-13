@@ -19,6 +19,7 @@ class AuthService {
         const otp = Math.floor(1000 + Math.random() * 9000).toString();
         user.otp = otp;
         user.otp_expires_at = Date.now() + 5 * 60 * 1000; // 5 mins expiry
+        user.status = "pending"
         await user.save();
 
         // Send OTP via email
@@ -39,7 +40,6 @@ class AuthService {
         }
         user.otp = null;
         user.otp_expires_at = null;
-        user.status = "verified";
         await user.save();
     
         return { message: "OTP verified successfully", user };
@@ -97,8 +97,28 @@ class AuthService {
         user.status = "verified";
         await user.save();
     
-        const token = jwt.sign({ userId: user.gsc_id }, process.env.JWT_SECRET, { expiresIn: "1h" });
+        const token = jwt.sign({ userId: user.gsc_id , role: user.role }, process.env.JWT_SECRET, { expiresIn: "1h" });
         return { message: "OTP verified successfully", token, user };
+    };
+
+    verifyAdminAccOTP = async (email, otp) => {
+        const user = await authRepository.findUserByEmail(email);
+        if (!user) throw new Error("User not found");
+    
+        if (!user.otp || user.otp_expires_at < new Date()) {
+            throw new Error("OTP has expired or is invalid");
+        }
+    
+        if (user.otp !== otp) {
+            throw new Error("Invalid OTP");
+        }
+        user.otp = null;
+        user.otp_expires_at = null;
+        user.status = "active";
+        user.role = "admin"
+        await user.save();
+    
+        return { message: "OTP verified successfully", user };
     };
 
     resendOTP = async (email) => {
@@ -137,9 +157,39 @@ class AuthService {
 
         // Send OTP via email
         await sendOTP(user.email, otp);
-        return { message: "OTP sent to email. Please verify.", userId: user.gsc_id };
+        return { message: "OTP sent to email. Please verify.", userId: user.gsc_id , userRole: user.role};
 
     };
+
+    loginAdmin = async (email, password) => {
+        const user = await authRepository.findUserByEmail(email);
+    
+        if (!user) throw new Error('User not found');
+    
+        // Role check
+        if (user.role !== 'admin' && user.role !== 'superadmin') {
+            throw new Error('Access denied: Unauthorized role');
+        }
+    
+        const isPasswordValid = await bcrypt.compare(password, user.password);
+        if (!isPasswordValid) throw new Error('Invalid password');
+    
+        // Generate OTP
+        const otp = Math.floor(1000 + Math.random() * 9000).toString();
+        user.otp = otp;
+        user.otp_expires_at = Date.now() + 5 * 60 * 1000; // 5 mins expiry
+        await user.save();
+    
+        // Send OTP via email
+        await sendOTP(user.email, otp);
+    
+        return {
+            message: "OTP sent to email. Please verify.",
+            userId: user.gsc_id,
+            userRole: user.role
+        };
+    };
+    
 
 }
 

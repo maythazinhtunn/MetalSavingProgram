@@ -11,7 +11,7 @@ module.exports = {
       {
         gsc_id: 'IND_00000000001',
         username: 'GSC Admin 001',
-        email: 'm2k1661994@gmail.com',
+        email: 'may1337404@gmail.com',
         password: hashedPassword,
         phone_number: '1234567890',
         first_name: 'GSC',
