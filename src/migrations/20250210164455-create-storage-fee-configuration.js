@@ -18,7 +18,7 @@ module.exports = {
         allowNull: true,
       },
       total_fees_due: {
-        type: Sequelize.DECIMAL(15, 5),
+        type: Sequelize.DECIMAL(15, 12),
         allowNull: true,
         defaultValue: 0.0,
       },

@@ -1,7 +1,7 @@
 const { Wallet, Auto_Save_User } = require('../../../models');
 const { con } = require('../../LivePrice/liveprice');
 const { processBalance } = require('../../../utils/utils');
-
+  const { Op } = require('sequelize'); // Make sure Op is imported
 class WalletRepository {
   async createWallet(data) {
     const finalBalance = processBalance(data.unit, data.balance);
@@ -71,20 +71,26 @@ class WalletRepository {
   //   return await Wallet.findOne({ where: { Wallet_Name: walletName , GSC_ID: 'IND_00000000001'}, raw: true });
   // }
 
+  
+
   async getPrimaryWallet(walletName) {
     try {
-      // Get one admin user's gsc_id
+      // Get one admin or superadmin user's gsc_id
       const adminUser = await Auto_Save_User.findOne({
         attributes: ['gsc_id'],
-        where: { role: 'admin' },
+        where: {
+          role: { [Op.in]: ['admin', 'superadmin'] },
+          gsc_id: 'IND_00000000001'
+        },
         raw: true
       });
   
+      console.log("Primary User", adminUser);
       if (!adminUser) {
-        return null; // No admin user found
+        return null; // No admin/superadmin user found
       }
   
-      // Find a wallet that matches the walletName and belongs to the admin user
+      // Find a wallet that matches the walletName and belongs to the admin/superadmin user
       const wallet = await Wallet.findOne({
         where: {
           wallet_name: walletName,
@@ -95,11 +101,11 @@ class WalletRepository {
   
       return wallet;
     } catch (error) {
-      console.error('Error fetching primary wallet for an admin user:', error);
+      console.error('Error fetching primary wallet for an admin/superadmin user:', error);
       throw error;
     }
   }
-
+  
   async findUserByWalletId(walletId) {
     try {
       // Step 1: Find wallet by walletId

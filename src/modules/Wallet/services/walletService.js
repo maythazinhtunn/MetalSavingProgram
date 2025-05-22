@@ -86,9 +86,10 @@ class WalletService {
 
       console.log('User Role:', userRole);
 
-      if (userRole != "admin"){
+      if (!(userRole === "admin" || userRole === "superadmin")) {
+        console.log('User Role in scope:', userRole);
         throw new Error("Source wallet must be admin's wallet.");
-      }
+    }
 
       // 2. Find source wallet
       const source_wallet = await walletRepository.getWalletById(walletId)

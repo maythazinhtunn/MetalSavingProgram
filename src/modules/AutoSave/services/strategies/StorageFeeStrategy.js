@@ -65,7 +65,7 @@ class StorageFeeStrategy {
             let dailyStorageFee = storageWalletBalanceUSD / totalDaysInYear;
             
             // Log calculated daily storage fee
-            console.log(`Daily Storage Fee: ${dailyStorageFee.toFixed(5)} USD`);
+            console.log(`Daily Storage Fee: ${dailyStorageFee.toFixed(12)} USD`);
 
             // Number of Days in this month 
             // const noOfDays = this.countDaysForLastMonth();
@@ -197,12 +197,12 @@ class StorageFeeStrategy {
     // Function to update storage fees
     async updateStorageFees(storageFee, dailyStorageFee) {
         let total_fees_due = parseFloat(storageFee.total_fees_due) + parseFloat(dailyStorageFee);
-        total_fees_due = parseFloat(total_fees_due.toFixed(5));  // Ensure precision
+        total_fees_due = parseFloat(total_fees_due.toFixed(12));  // Ensure precision
 
         const storage_cache_entry = {
             exchange_rate_id: this.walletExRateID,
             exchange_rate_price: this.walletExRate,
-            storage_fee: parseFloat(dailyStorageFee).toFixed(5),
+            storage_fee: parseFloat(dailyStorageFee).toFixed(12),
             date: new Date()  // Correct date handling
         };
 

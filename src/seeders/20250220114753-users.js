@@ -5,7 +5,7 @@ const bcrypt = require('bcrypt');
 module.exports = {
   up: async (queryInterface, Sequelize) => {
     const saltRounds = 10;
-    const hashedPassword = await bcrypt.hash('Password123!', saltRounds);
+    const hashedPassword = await bcrypt.hash('password123', saltRounds);
     
     await queryInterface.bulkInsert('auto_save_users', [
       {
@@ -24,7 +24,7 @@ module.exports = {
         email_verified_at: new Date(),
         phone_verified_at: null,
         two_factor_enabled: false,
-        role: 'admin',
+        role: 'superadmin',
         status: 'active',
         is_locked: false,
         last_login_at: new Date(),

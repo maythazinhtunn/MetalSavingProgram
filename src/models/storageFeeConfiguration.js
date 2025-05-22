@@ -29,7 +29,7 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: true,
       },
       total_fees_due: {
-        type: DataTypes.DECIMAL(15, 5),
+        type: DataTypes.DECIMAL(15, 12),
         allowNull: false,
         defaultValue: 0.0,
       },

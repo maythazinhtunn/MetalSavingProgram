@@ -94,7 +94,7 @@ class AuthService {
         }
         user.otp = null;
         user.otp_expires_at = null;
-        user.status = "verified";
+        // user.status = "verified";
         await user.save();
     
         const token = jwt.sign({ userId: user.gsc_id , role: user.role }, process.env.JWT_SECRET, { expiresIn: "1h" });

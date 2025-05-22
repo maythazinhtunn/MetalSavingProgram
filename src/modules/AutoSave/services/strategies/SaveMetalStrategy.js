@@ -189,7 +189,9 @@ class SaveMetalStrategy {
             // Get primary wallets
             const primaryWalletSource = await walletService.getPrimaryWallet(`${sourceUnit}_Wallet`);
             const primaryWalletTarget = await walletService.getPrimaryWallet(`${targetUnit}_Wallet`);
-    
+            console.log (`primaryWalletSource: ${primaryWalletSource}`)
+            console.log (`primaryWalletTarget: ${primaryWalletTarget}`)
+            
             if (!primaryWalletSource || !primaryWalletTarget) {
                 console.error("Primary wallets not found.");
             }
