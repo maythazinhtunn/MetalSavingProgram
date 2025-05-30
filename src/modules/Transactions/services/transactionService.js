@@ -289,6 +289,55 @@ class TransactionService {
       }
     return
   }
+
+  async getFilteredTransactions(filters, pagination) {
+    // Validate and transform filters
+    const validatedFilters = this.validateFilters(filters);
+    const validatedPagination = this.validatePagination(pagination);
+
+    return await transactionRepository.findWithFilters(
+      validatedFilters,
+      validatedPagination
+    );
+  }
+
+  validateFilters(filters) {
+    const validated = {};
+    
+    // Validate each possible filter
+    if (filters.transactionId) validated.transactionId = filters.transactionId;
+    if (filters.tradeId) validated.tradeId = filters.tradeId;
+    if (filters.gscId) validated.gscId = filters.gscId;
+    if (filters.walletId) validated.walletId = filters.walletId;
+    if (filters.drCr) validated.drCr = filters.drCr;
+    
+    // Validate numeric fields
+    if (filters.amountMin && !isNaN(filters.amountMin)) {
+      validated.amountMin = parseFloat(filters.amountMin);
+    }
+    if (filters.amountMax && !isNaN(filters.amountMax)) {
+      validated.amountMax = parseFloat(filters.amountMax);
+    }
+    
+    if (filters.ref) validated.ref = filters.ref;
+    
+    // Validate dates
+    if (filters.dateFrom && !isNaN(new Date(filters.dateFrom))) {
+      validated.dateFrom = filters.dateFrom;
+    }
+    if (filters.dateTo && !isNaN(new Date(filters.dateTo))) {
+      validated.dateTo = filters.dateTo;
+    }
+    
+    return validated;
+  }
+
+  validatePagination(pagination) {
+    const page = Math.max(1, parseInt(pagination.page) || 1);
+    const pageSize = Math.min(100, Math.max(1, parseInt(pagination.pageSize) || 10));
+    
+    return { page, pageSize };
+  }
 }
 
 module.exports = new TransactionService();

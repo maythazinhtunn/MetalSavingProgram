@@ -41,6 +41,33 @@ class TransactionController {
     }
   }
 
+  async getFilteredTransactions(req, res) {
+    try {
+      const { 
+        walletId, 
+        gscId, 
+        status, 
+        dateFrom, 
+        dateTo,
+        page = 1,
+        pageSize = 10
+      } = req.query;
+
+      const results = await transactionService.getFilteredTransactions(
+        { walletId, gscId, status, dateFrom, dateTo },
+        { page, pageSize }
+      );
+
+      res.status(200).json(results);
+    } catch (error) {
+      res.status(500).json({ 
+        success: false,
+        message: error.message 
+      });
+    }
+  }
+
+
   async update(req, res) {
     try {
       await transactionService.updateTransaction(req.params.id, req.body);
@@ -59,32 +86,49 @@ class TransactionController {
     }
   }
 
-  async getTransactionByWalletandUser(req, res) {
+  async getFilteredTransactions(req, res) {
     try {
-      const result = {};
-      const { walletId, userId } = req.params;
+      const { 
+        transactionId,
+        tradeId,
+        gscId,
+        walletId,
+        drCr,
+        amountMin,
+        amountMax,
+        ref,
+        dateFrom,
+        dateTo,
+        page,
+        pageSize
+      } = req.query;
 
-      // Fetch the Unit from the wallet table based on walletId
-      const wallet = await walletService.getWalletById(walletId); // Assuming you have a walletService to fetch wallet details
-      if (!wallet) {
-          throw new Error("Wallet not found");
-      }
-      const walletUnit = wallet.unit; // Extract the Unit from the wallet
+      const results = await transactionService.getFilteredTransactions(
+        {
+          transactionId,
+          tradeId,
+          gscId,
+          walletId,
+          drCr,
+          amountMin,
+          amountMax,
+          ref,
+          dateFrom,
+          dateTo
+        },
+        { page, pageSize }
+      );
 
-      // Fetch transactions for the given walletId and userId
-      let values = await transactionService.getTransactionByWalletAndUser(walletId, userId);
-
-      // Process transactions using the Unit from the wallet table
-      values.forEach(({ dr_cr, amount }) => {
-          if (!result[walletUnit]) {
-              result[walletUnit] = { CR: 0, DR: 0 };
-          }
-          result[walletUnit][dr_cr] += parseFloat(amount);
+      res.status(200).json({
+        success: true,
+        data: results.data,
+        pagination: results.pagination
       });
-
-      res.json(result);
     } catch (error) {
-        res.status(400).json({ error: error.message });
+      res.status(500).json({ 
+        success: false,
+        message: error.message 
+      });
     }
   }
 
