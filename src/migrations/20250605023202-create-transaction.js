@@ -2,7 +2,6 @@
 
 module.exports = {
   up: async (queryInterface, Sequelize) => {
-    // Create the transactions table
     await queryInterface.createTable('transactions', {
       transaction_id: {
         type: Sequelize.UUID,
@@ -26,6 +25,11 @@ module.exports = {
         type: Sequelize.STRING(20),
         allowNull: false,
       },
+      unit: {
+        type: Sequelize.STRING(50),
+        allowNull: false,
+        comment: 'Unit of the transaction (e.g., USD, SGD, MYR, XAU, XAG)',
+      },
       dr_cr: {
         type: Sequelize.STRING(10),
         allowNull: false,
@@ -33,6 +37,11 @@ module.exports = {
       amount: {
         type: Sequelize.DECIMAL(15, 5),
         allowNull: false,
+      },
+      transaction_type_id: {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+        comment: 'Reference to the transaction type',
       },
       ref: {
         type: Sequelize.STRING(255),
@@ -74,6 +83,26 @@ module.exports = {
       onUpdate: 'CASCADE',
       onDelete: 'SET NULL',
     });
+    // Add foreign key constraint for transaction_type_id
+    await queryInterface.addConstraint('transactions', {
+      fields: ['transaction_type_id'],
+      type: 'foreign key',
+      name: 'fk_transactions_transaction_type_id',
+      references: {
+        table: 'transaction_types',
+        field: 'transaction_type_id',
+      },
+      onUpdate: 'CASCADE',
+      onDelete: 'RESTRICT',
+    });
+
+    // Add indexes
+    await queryInterface.addIndex('transactions', ['transaction_type_id'], { name: 'idx_transaction_type_id' });
+    await queryInterface.addIndex('transactions', ['gsc_id'], { name: 'idx_gsc_id' });
+    await queryInterface.addIndex('transactions', ['wallet_id'], { name: 'idx_wallet_id' });
+    await queryInterface.addIndex('transactions', ['trade_id'], { name: 'idx_trade_id' });
+    await queryInterface.addIndex('transactions', ['unit'], { name: 'idx_unit' });
+    await queryInterface.addIndex('transactions', ['dr_cr'], { name: 'idx_dr_cr' });
   },
 
   down: async (queryInterface, Sequelize) => {
