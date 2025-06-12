@@ -1,5 +1,5 @@
 const { Wallet, Auto_Save_User } = require('../../../models');
-const { con } = require('../../LivePrice/liveprice');
+const { con } = require('../../LivePrice/services/liveprice');
 const { processBalance } = require('../../../utils/utils');
   const { Op } = require('sequelize'); // Make sure Op is imported
 class WalletRepository {

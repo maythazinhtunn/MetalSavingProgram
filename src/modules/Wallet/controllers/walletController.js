@@ -2,7 +2,6 @@ const walletService = require('../services/walletService');
 const { validateTransferWallet } = require('../validators/walletvalidation');
 const transactionService = require("../../Transactions/services/transactionService");
 const authService = require('../../Auth/services/authService');
-const { con } = require('../../LivePrice/liveprice');
 const { number } = require('joi');
 
 class WalletController {

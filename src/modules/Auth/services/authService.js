@@ -3,29 +3,51 @@ const jwt = require('jsonwebtoken');
 const authRepository = require('../repositories/authRepository')
 const walletService = require('../../Wallet/services/walletService')
 const { sendOTP } = require(__dirname +"/nodeMailer.js");
+const { sequelize } = require('../../../models');
 
 
 class AuthService {
     registerUser = async (userData = {}) => {
-        if (await authRepository.findUserByEmail(userData.email)) throw new Error("Email already exists");
-
-        const user = await authRepository.createUser(userData);
-
-        if(!user.gsc_id) {
-            throw new Error("Register failed") 
+        const transaction = await sequelize.transaction();
+    
+        try {
+            // Check if email already exists
+            const existingUser = await authRepository.findUserByEmail(userData.email, { transaction });
+            if (existingUser) {
+                throw new Error("Email already exists");
+            }
+    
+            // Create new user
+            const user = await authRepository.createUser(userData, { transaction });
+    
+            if (!user || !user.gsc_id) {
+                throw new Error("Register failed");
+            }
+    
+            // Generate and set OTP
+            const otp = Math.floor(1000 + Math.random() * 9000).toString();
+            user.otp = otp;
+            user.otp_expires_at = new Date(Date.now() + 5 * 60 * 1000); // 5 mins expiry
+            user.status = "pending";
+    
+            // Save updates within the transaction
+            await user.save({ transaction });
+    
+            // Commit transaction (only now is data saved)
+            await transaction.commit();
+    
+            // Send OTP (email sending outside of transaction)
+            await sendOTP(user.email, otp);
+    
+            return { message: "OTP sent to email. Please verify.", userId: user.gsc_id };
+    
+        } catch (error) {
+            // Rollback any DB operations
+            await transaction.rollback();
+            throw error;
         }
-        
-        // Generate OTP
-        const otp = Math.floor(1000 + Math.random() * 9000).toString();
-        user.otp = otp;
-        user.otp_expires_at = Date.now() + 5 * 60 * 1000; // 5 mins expiry
-        user.status = "pending"
-        await user.save();
-
-        // Send OTP via email
-        await sendOTP(user.email, otp);
-        return { message: "OTP sent to email. Please verify.", userId: user.gsc_id };
     };
+    
     
     verifyOTP = async (email, otp) => {
         const user = await authRepository.findUserByEmail(email);

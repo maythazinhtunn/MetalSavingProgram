@@ -7,7 +7,7 @@ module.exports = {
         primaryKey: true,
       },
       username: {
-        type: Sequelize.STRING(50),
+        type: Sequelize.STRING(200),
       },
       email: {
         type: Sequelize.STRING(100),

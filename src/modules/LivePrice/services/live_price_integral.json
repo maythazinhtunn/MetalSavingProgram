@@ -1,0 +1,37 @@
+{
+  "USD/SGD": {
+    "date_time": "2025-06-09 08:08:57.158",
+    "bid_price": 1.28489,
+    "bid_volume": 500000,
+    "ask_price": 1.28498,
+    "ask_volume": 500000
+  },
+  "USD/MYR": {
+    "date_time": "2025-06-09 08:08:24.195",
+    "bid_price": 4.237,
+    "bid_volume": 10000000,
+    "ask_price": 4.2395,
+    "ask_volume": 10000000
+  },
+  "XAG/USD": {
+    "date_time": "2025-06-09 08:08:24.264",
+    "bid_price": 36.377,
+    "bid_volume": 10000,
+    "ask_price": 36.388,
+    "ask_volume": 10000
+  },
+  "XPT/USD": {
+    "date_time": "2025-06-09 08:08:24.279",
+    "bid_price": 1213.941,
+    "bid_volume": 100,
+    "ask_price": 1215.629,
+    "ask_volume": 100
+  },
+  "XAU/USD": {
+    "date_time": "2025-06-09 08:08:24.321",
+    "bid_price": 3325.352,
+    "bid_volume": 100,
+    "ask_price": 3325.448,
+    "ask_volume": 100
+  }
+}

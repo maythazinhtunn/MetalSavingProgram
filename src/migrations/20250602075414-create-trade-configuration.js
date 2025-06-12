@@ -44,11 +44,11 @@ module.exports = {
     });
 
     // Composite unique constraint
-    await queryInterface.addConstraint('trade_configurations', {
-      fields: ['category', 'action', 'metal', 'currency'],
-      type: 'unique',
-      name: 'unique_trade_config_combination',
-    });
+    // await queryInterface.addConstraint('trade_configurations', {
+    //   fields: ['category', 'action', 'metal', 'currency'],
+    //   type: 'unique',
+    //   name: 'unique_trade_config_combination',
+    // });
   },
 
   async down(queryInterface, Sequelize) {

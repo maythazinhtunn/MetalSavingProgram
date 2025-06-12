@@ -3,7 +3,7 @@ const TransactionService = require('../../Transactions/services/transactionServi
 const storageFeeServices = require('../../StorageFee/services/storageFeeServices')
 const userService = require('../../AutoSaveUser/services/userServices'); 
 const authRepository = require('../../Auth/repositories/authRepository')
-const { con } = require('../../LivePrice/liveprice');
+const { con } = require('../../LivePrice/services/liveprice');
 const { sendOTP } = require('../../Auth/services/nodeMailer');
 
 class WalletService {

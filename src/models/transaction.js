@@ -71,6 +71,16 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.STRING(255),
       allowNull: true,
     },
+    exchange_pair: {
+      type: DataTypes.STRING(20),
+      allowNull: true,
+      comment: 'exchange_pair of the transaction, e.g., XAU/USD, USD/SGD'
+    },
+    exchange_rate: {
+      type: DataTypes.DECIMAL(18, 8),
+      allowNull: true,
+      comment: 'Exchange rate at the time of the transaction'
+    }
 
   },
   {

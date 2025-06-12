@@ -47,6 +47,16 @@ module.exports = {
         type: Sequelize.STRING(255),
         allowNull: true,
       },
+      exchange_pair: {
+        type: Sequelize.STRING(20),
+        allowNull: true,
+        comment: 'exchange_pair of the transaction, e.g., XAU/USD, USD/SGD'
+      },
+      exchange_rate: {
+        type: Sequelize.DECIMAL(18, 8),
+        allowNull: true,
+        comment: 'Exchange rate at the time of the transaction'
+      },
       created_at: {
         type: Sequelize.DATE,
         allowNull: false,
@@ -87,7 +97,6 @@ module.exports = {
     await queryInterface.addConstraint('transactions', {
       fields: ['transaction_type_id'],
       type: 'foreign key',
-      name: 'fk_transactions_transaction_type_id',
       references: {
         table: 'transaction_types',
         field: 'transaction_type_id',
@@ -97,12 +106,12 @@ module.exports = {
     });
 
     // Add indexes
-    await queryInterface.addIndex('transactions', ['transaction_type_id'], { name: 'idx_transaction_type_id' });
-    await queryInterface.addIndex('transactions', ['gsc_id'], { name: 'idx_gsc_id' });
-    await queryInterface.addIndex('transactions', ['wallet_id'], { name: 'idx_wallet_id' });
-    await queryInterface.addIndex('transactions', ['trade_id'], { name: 'idx_trade_id' });
-    await queryInterface.addIndex('transactions', ['unit'], { name: 'idx_unit' });
-    await queryInterface.addIndex('transactions', ['dr_cr'], { name: 'idx_dr_cr' });
+    await queryInterface.addIndex('transactions', ['transaction_type_id']);
+    await queryInterface.addIndex('transactions', ['gsc_id']);
+    await queryInterface.addIndex('transactions', ['wallet_id']);
+    await queryInterface.addIndex('transactions', ['trade_id']);
+    await queryInterface.addIndex('transactions', ['unit']);
+    await queryInterface.addIndex('transactions', ['dr_cr']);
   },
 
   down: async (queryInterface, Sequelize) => {

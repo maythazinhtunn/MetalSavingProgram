@@ -6,7 +6,6 @@ const fs = require('fs');
 const { Json } = require("sequelize/lib/utils");
 
 
-
 class TransactionService {
   async createTransaction(data) {
     return await transactionRepository.create(data);

@@ -45,6 +45,20 @@ module.exports = (sequelize, DataTypes) => {
     timestamps: true,
     createdAt: 'created_at',
     updatedAt: 'updated_at',
+    indexes: [
+      {
+        fields: ['type_code'],
+        unique: true
+      }, 
+      {
+        fields: ['description'],
+        name: 'idx_description'
+      },
+      {
+        fields: ['type_name'],
+        name: 'idx_type_name'
+      },
+    ]
   }
   );
 

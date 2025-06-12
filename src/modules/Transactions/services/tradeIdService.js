@@ -1,5 +1,3 @@
-// services/tradeIdService.js
-
 const path = require('path');
 const fs = require('fs');
 
@@ -20,7 +18,7 @@ async function saveTradeIdsToFile(data) {
   fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
 }
 
-// Generate new trade ID for specific types (AUT, WTW, STR)
+// Generate new trade ID for specific types (AUT, WTW, STR, REV, TRD)
 async function generateTradeId(type) {
   const tradeIdData = await getTradeIdsFromFile();
   const currentTradeId = tradeIdData[type];
@@ -29,7 +27,7 @@ async function generateTradeId(type) {
     throw new Error(`Trade ID not found for type: ${type}`);
   }
 
-  const match = currentTradeId.match(/(AUT|WTW|STR|REV)_\d{2}_(\d+)/);
+  const match = currentTradeId.match(/(AUT|WTW|STR|REV|TRD)_\d{2}_(\d+)/);
   if (!match) {
     throw new Error(`Invalid Trade_ID format in ${type} tradeids.json`);
   }
@@ -41,7 +39,7 @@ async function generateTradeId(type) {
   return `${type}_${year}_${formattedSequence}`;
 }
 
-// Update trade ID for specific types (AUT, WTW, STR) and save back to file
+// Update trade ID for specific types and save back to file
 async function updateTradeID(type = "AUT") {
   const tradeIdData = await getTradeIdsFromFile();
 
@@ -50,7 +48,7 @@ async function updateTradeID(type = "AUT") {
     throw new Error(`Trade ID not found for type: ${type}`);
   }
 
-  const match = currentTradeId.match(/(AUT|WTW|STR|REV)_\d{2}_(\d+)/);
+  const match = currentTradeId.match(/(AUT|WTW|STR|REV|TRD)_\d{2}_(\d+)/);
   if (!match) {
     throw new Error(`Invalid Trade_ID format in tradeids.json`);
   }
@@ -70,7 +68,7 @@ async function updateTradeID(type = "AUT") {
   return newTradeId;
 }
 
-// Fetch trade ID for a specific type (AUT, WTW, STR)
+// Fetch trade ID for a specific type
 async function getTradeID(type = "AUT") {
   const tradeIdData = await getTradeIdsFromFile();
   return tradeIdData[type];

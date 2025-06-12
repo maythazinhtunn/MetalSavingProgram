@@ -16,11 +16,11 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: false,
       },
       username: {
-        type: DataTypes.STRING(49),
+        type: DataTypes.STRING(200),
         allowNull: false,
       },
       email: {
-        type: DataTypes.STRING(99),
+        type: DataTypes.STRING(200),
         unique: true,
         allowNull: false,
       },
@@ -29,15 +29,15 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: false,
       },
       phone_number: {
-        type: DataTypes.STRING(14),
+        type: DataTypes.STRING(50),
         allowNull: true,
       },
       first_name: {
-        type: DataTypes.STRING(49),
+        type: DataTypes.STRING(100),
         allowNull: true,
       },
       last_name: {
-        type: DataTypes.STRING(49),
+        type: DataTypes.STRING(100),
         allowNull: true,
       },
       profile_picture: {
